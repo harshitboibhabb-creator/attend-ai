@@ -4,8 +4,8 @@
   "description": "Smart QR attendance, anti-proxy device binding, and attendance risk predictor.",
   "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#080c12",
-  "theme_color": "#080c12",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
   "orientation": "portrait-primary",
   "icons": [
     {
