@@ -926,6 +926,32 @@
             50% { transform: translateY(-18px) translateX(12px); }
         }
 
+        @keyframes riseBubble {
+            0% { transform: translateY(0) scale(0.92); opacity: 0; }
+            15% { opacity: 0.45; }
+            85% { opacity: 0.35; }
+            100% { transform: translateY(-115vh) scale(1.08); opacity: 0; }
+        }
+
+        .glass-bubble {
+            position: absolute;
+            bottom: -120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.28), rgba(56,189,248,0.10) 48%, rgba(37,99,235,0.03) 75%);
+            border: 1px solid rgba(125, 211, 252, 0.25);
+            box-shadow: inset 0 0 18px rgba(255,255,255,0.12), 0 8px 24px rgba(56,189,248,0.08);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            animation: riseBubble linear infinite;
+            pointer-events: none;
+        }
+
+        .glass-bubble.b1 { width: 54px; height: 54px; left: 8%; animation-duration: 16s; animation-delay: 0s; }
+        .glass-bubble.b2 { width: 88px; height: 88px; left: 26%; animation-duration: 22s; animation-delay: -6s; }
+        .glass-bubble.b3 { width: 38px; height: 38px; left: 52%; animation-duration: 14s; animation-delay: -3s; }
+        .glass-bubble.b4 { width: 72px; height: 72px; left: 74%; animation-duration: 20s; animation-delay: -10s; }
+        .glass-bubble.b5 { width: 46px; height: 46px; left: 88%; animation-duration: 18s; animation-delay: -13s; }
+
         .tab-panel.active {
             animation: fadeSlideUp 0.28s ease-out;
         }
@@ -1036,6 +1062,11 @@
 <div class="mobile-float-bg" aria-hidden="true">
     <div class="float-orb orb-1"></div>
     <div class="float-orb orb-2"></div>
+    <div class="glass-bubble b1"></div>
+    <div class="glass-bubble b2"></div>
+    <div class="glass-bubble b3"></div>
+    <div class="glass-bubble b4"></div>
+    <div class="glass-bubble b5"></div>
 </div>
 <div class="layout">
 
