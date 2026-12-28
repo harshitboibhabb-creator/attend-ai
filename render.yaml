@@ -2,6 +2,7 @@ services:
   - type: web
     name: attendai-backend
     runtime: node
+    plan: free
     rootDir: node_backend
     buildCommand: npm install
     startCommand: node server.js
@@ -24,6 +25,7 @@ services:
   - type: web
     name: attendai-frontend
     runtime: node
+    plan: free
     buildCommand: npm install
     startCommand: node frontend-server.js
     envVars:
