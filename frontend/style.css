@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
---background: #090d16;
---surface: #111827;
---border: #263247;
---text: #f1f5f9;
---muted: #94a3b8;
---accent: #8be28b;
---accent-dark: #102f28;
+--background: #070b14;
+--surface: #0f1624;
+--border: #22324d;
+--text: #f1f5fa;
+--muted: #8b9bb4;
+--accent: #38bdf8;
+--accent-dark: #0f2942;
 }
 
 * {
@@ -37,7 +37,7 @@ justify-content: space-between;
 padding: 48px 9%;
 overflow: hidden;
 background:
-radial-gradient(ellipse at 15% 80%, rgba(44, 145, 112, 0.16), transparent 45%),
+radial-gradient(ellipse at 15% 80%, rgba(56, 189, 248, 0.16), transparent 45%),
 linear-gradient(145deg, #101a29, #0a101b);
 border-right: 1px solid var(--border);
 }
