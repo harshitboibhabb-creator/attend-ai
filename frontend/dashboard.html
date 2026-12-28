@@ -915,6 +915,114 @@
             button, select, input { max-width: 100%; }
         }
 
+        /* Dynamic Animations & Floating Mobile UI */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-18px) translateX(12px); }
+        }
+
+        .tab-panel.active {
+            animation: fadeSlideUp 0.28s ease-out;
+        }
+
+        .mobile-float-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .float-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.16;
+            animation: floatOrb 8s ease-in-out infinite;
+        }
+
+        .float-orb.orb-1 {
+            width: 220px;
+            height: 220px;
+            background: var(--green);
+            top: 8%;
+            right: -60px;
+        }
+
+        .float-orb.orb-2 {
+            width: 190px;
+            height: 190px;
+            background: var(--blue);
+            bottom: 14%;
+            left: -50px;
+            animation-delay: -4s;
+        }
+
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: max(12px, env(safe-area-inset-bottom));
+            background: rgba(17, 23, 34, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 8px 6px;
+            z-index: 90;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .mobile-bottom-nav button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted);
+            padding: 6px 10px;
+            border-radius: 12px;
+            transition: transform 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+
+        .mobile-bottom-nav button span.icon {
+            font-size: 16px;
+            line-height: 1.1;
+        }
+
+        .mobile-bottom-nav button:active {
+            transform: scale(0.92);
+        }
+
+        .mobile-bottom-nav button.active {
+            color: var(--green);
+            background: rgba(139, 226, 139, 0.12);
+        }
+
+        @media (max-width: 768px) {
+            .mobile-float-bg { display: block; }
+            .mobile-bottom-nav { display: flex; }
+            .main { position: relative; z-index: 1; }
+            .content-area { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+            .stat-card, .panel-box, .course-card {
+                backdrop-filter: blur(8px);
+                transition: transform 0.18s ease, border-color 0.18s ease;
+            }
+            .stat-card:active, .course-card:active, .btn-action:active {
+                transform: scale(0.97);
+            }
+        }
+
         @media (max-width: 480px) {
             .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
             .stat-card { padding: 14px; }
@@ -925,6 +1033,10 @@
 </head>
 
 <body>
+<div class="mobile-float-bg" aria-hidden="true">
+    <div class="float-orb orb-1"></div>
+    <div class="float-orb orb-2"></div>
+</div>
 <div class="layout">
 
     <!-- Fixed Modern Sidebar -->
@@ -2767,6 +2879,32 @@ function setupMobileSidebar() {
             }
         });
     }
+
+    const bottomNav = document.getElementById("mobileBottomNav");
+    const qrTabBtn = document.getElementById("mobileQrTabBtn");
+    if (qrTabBtn && role === "STUDENT") {
+        qrTabBtn.dataset.mobileTab = "scanner";
+        qrTabBtn.querySelector("span:last-child").textContent = "Scan";
+    }
+    if (bottomNav) {
+        bottomNav.addEventListener("click", (e) => {
+            const btn = e.target.closest("button");
+            if (!btn) return;
+            if (btn.id === "mobileBottomMenuBtn") {
+                const isOpen = sidebar.classList.toggle("open");
+                backdrop.classList.toggle("open", isOpen);
+                return;
+            }
+            const tabId = btn.dataset.mobileTab;
+            if (tabId) {
+                if (typeof switchTab === "function") switchTab(tabId);
+                bottomNav.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                closeSidebar();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        });
+    }
 }
 
 // --- Per-Subject PDF Export & In-App Notifications Bell ---
@@ -2887,5 +3025,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 </script>
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Quick mobile navigation">
+    <button type="button" data-mobile-tab="overview" class="active"><span class="icon">⌂</span><span>Home</span></button>
+    <button type="button" data-mobile-tab="qr" id="mobileQrTabBtn"><span class="icon">▦</span><span>QR</span></button>
+    <button type="button" data-mobile-tab="risk"><span class="icon">△</span><span>Risk</span></button>
+    <button type="button" data-mobile-tab="whatif"><span class="icon">↗</span><span>Recover</span></button>
+    <button type="button" id="mobileBottomMenuBtn"><span class="icon">☰</span><span>Menu</span></button>
+</nav>
 </body>
 </html>
