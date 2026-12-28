@@ -1455,7 +1455,8 @@
                         <td><span class="role-pill ${rolePill}">${u.role}</span></td>
                         <td style="font-size:12px;">${details}</td>
                         <td style="color:var(--muted);font-size:11px;">${new Date(u.created_at).toLocaleDateString()}</td>
-                        <td style="text-align:right;">
+                        <td style="text-align:right;white-space:nowrap;">
+                            ${u.role === "STUDENT" && u.student_id ? `<button class="btn-action" style="padding:5px 10px;font-size:11px;margin-right:6px;" onclick="resetStudentDevice(${Number(u.student_id)}, '${escapeHtml(u.username)}')">Reset Device</button>` : ""}
                             <button class="btn-delete-user" onclick="deleteUser(${u.id}, '${escapeHtml(u.username)}')">Delete</button>
                         </td>
                     </tr>
@@ -1464,6 +1465,18 @@
         } catch (e) {
             console.error("Users error:", e);
             showToast("Failed to load users: " + e.message, "error");
+        }
+    }
+
+    async function resetStudentDevice(studentId, username) {
+        if (!confirm(`Reset the bound device for @${username}? They will be able to register a new phone on their next QR scan.`)) {
+            return;
+        }
+        try {
+            await apiRequest(`/admin/students/${studentId}/reset-device`, { method: "PATCH" });
+            showToast(`Device binding reset for @${username}.`);
+        } catch (e) {
+            showToast(e.message || "Failed to reset device.", "error");
         }
     }
 

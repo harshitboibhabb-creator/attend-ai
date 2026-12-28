@@ -953,6 +953,19 @@
                     <span>Live Sync</span>
                 </div>
 
+                <div style="position:relative;">
+                    <button class="btn-action" id="notifBellBtn" type="button" title="Notifications" style="padding:8px 10px;">
+                        🔔 <span id="notifBadge" style="display:none;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:999px;margin-left:2px;">0</span>
+                    </button>
+                    <div id="notifDropdown" style="display:none;position:absolute;right:0;top:44px;width:290px;max-height:320px;overflow-y:auto;background:#111722;border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,0.45);z-index:200;padding:12px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                            <strong style="font-size:12.5px;">Notifications</strong>
+                            <button type="button" id="clearNotifBtn" style="font-size:11px;color:var(--muted);">Clear</button>
+                        </div>
+                        <div id="notifList" style="font-size:12px;color:var(--muted);line-height:1.5;">No new notifications.</div>
+                    </div>
+                </div>
+
                 <button class="btn-action btn-refresh" id="refreshBtn" title="Sync latest data">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="23 4 23 10 17 10"></polyline>
@@ -1106,6 +1119,7 @@
                                 <option value="">Select subject...</option>
                             </select>
                             <button class="btn-action btn-primary" id="createInviteLinkBtn" type="button">Create Invite Link</button>
+                            <button class="btn-action" id="exportSubjectPdfBtn" type="button" onclick="exportSelectedSubjectPdf()">Download Subject PDF</button>
                         </div>
                         <div id="inviteLinkResult" style="display:none;margin-top:12px;display:none;gap:8px;align-items:center;">
                             <input type="text" id="inviteLinkInput" readonly class="search-input" style="flex:1;padding-left:12px;">
@@ -2404,9 +2418,23 @@ async function handleScannedToken(rawToken) {
             localStorage.setItem(deviceKey, deviceId);
         }
 
+        const coords = await new Promise((resolve) => {
+            if (!navigator.geolocation) return resolve(null);
+            navigator.geolocation.getCurrentPosition(
+                pos => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+                () => resolve(null),
+                { enableHighAccuracy: true, timeout: 4000, maximumAge: 15000 }
+            );
+        });
+
         const res = await apiRequest("/qr/verify", {
             method: "POST",
-            body: JSON.stringify({ token: rawToken, session_id: sessionId, device_id: deviceId })
+            body: JSON.stringify({
+                token: rawToken,
+                session_id: sessionId,
+                device_id: deviceId,
+                ...(coords || {})
+            })
         });
 
         resultBox.style.display = "block";
@@ -2717,9 +2745,118 @@ function setupMobileSidebar() {
     }
 }
 
+// --- Per-Subject PDF Export & In-App Notifications Bell ---
+function addNotification(title, message, type = "info") {
+    const KEY = "attendai_notifications";
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) {}
+    list.unshift({ title, message, type, time: new Date().toLocaleTimeString() });
+    list = list.slice(0, 15);
+    localStorage.setItem(KEY, JSON.stringify(list));
+    renderNotifications();
+}
+
+function renderNotifications() {
+    const KEY = "attendai_notifications";
+    const listEl = document.getElementById("notifList");
+    const badgeEl = document.getElementById("notifBadge");
+    if (!listEl || !badgeEl) return;
+
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) {}
+    if (!list.length) {
+        badgeEl.style.display = "none";
+        listEl.innerHTML = `<div style="color:var(--muted);">No new notifications.</div>`;
+        return;
+    }
+
+    badgeEl.textContent = String(list.length);
+    badgeEl.style.display = "inline-block";
+    listEl.innerHTML = list.map(n => `
+        <div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+            <strong style="display:block;color:${n.type === 'warn' ? 'var(--red)' : 'var(--green)'};font-size:12px;">${escapeHtml(n.title)}</strong>
+            <div style="color:var(--text);font-size:11.5px;margin-top:2px;">${escapeHtml(n.message)}</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:2px;">${escapeHtml(n.time)}</div>
+        </div>
+    `).join("");
+}
+
+function setupNotificationsBell() {
+    const btn = document.getElementById("notifBellBtn");
+    const dropdown = document.getElementById("notifDropdown");
+    const clearBtn = document.getElementById("clearNotifBtn");
+    if (!btn || !dropdown) return;
+
+    renderNotifications();
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+    });
+    document.addEventListener("click", (e) => {
+        if (!dropdown.contains(e.target) && e.target !== btn) {
+            dropdown.style.display = "none";
+        }
+    });
+    clearBtn?.addEventListener("click", () => {
+        localStorage.removeItem("attendai_notifications");
+        renderNotifications();
+    });
+}
+
+function exportSelectedSubjectPdf() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("PDF library failed to load. Refresh the page and try again.", "error");
+        return;
+    }
+    const subId = Number(document.getElementById("inviteSubjectSelect")?.value);
+    if (!subId) {
+        showToast("Select a subject in the dropdown first.", "error");
+        return;
+    }
+    const summary = (cachedSubjectSummaries || []).find(s => Number(s.subject?.id || s.subject_id) === subId);
+    const subMeta = (cachedSubjects || []).find(s => Number(s.id) === subId) || {};
+    const rows = ((summary && summary.students) || []).map(st => {
+        const conducted = Number(st.classes_conducted || 0);
+        const attended = Number(st.classes_attended || 0);
+        const pct = conducted > 0 ? (attended / conducted) * 100 : 0;
+        const risk = conducted === 0 ? "NO DATA" : (pct >= 80 ? "SAFE" : pct >= 75 ? "MODERATE RISK" : "HIGH RISK");
+        return [
+            st.full_name || st.student_name || "Student",
+            st.roll_no || "-",
+            `${attended}`,
+            `${conducted}`,
+            conducted > 0 ? `${pct.toFixed(1)}%` : "-",
+            risk
+        ];
+    });
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+    const title = `${subMeta.subject_code || ""} ${subMeta.subject_name || "Subject"}`.trim();
+    doc.setFontSize(17);
+    doc.text(`AttendAI - ${title} Attendance`, 40, 46);
+    doc.setFontSize(10);
+    doc.setTextColor(100, 116, 139);
+    doc.text(`Generated: ${new Date().toLocaleString()}   |   Students: ${rows.length}`, 40, 66);
+
+    doc.autoTable({
+        startY: 84,
+        head: [["Student", "Roll No", "Present", "Total", "Attendance", "Status"]],
+        body: rows.length ? rows : [["No students enrolled", "-", "-", "-", "-", "-"]],
+        styles: { fontSize: 9, cellPadding: 6 },
+        headStyles: { fillColor: [20, 53, 34], textColor: [241, 245, 250] },
+        margin: { left: 40, right: 40 }
+    });
+
+    const safeCode = (subMeta.subject_code || "subject").replace(/[^a-z0-9_-]/gi, "_");
+    doc.save(`AttendAI_${safeCode}_Attendance.pdf`);
+    showToast(`Downloaded PDF for ${title}!`);
+}
+
 // Run initializer
 document.addEventListener("DOMContentLoaded", () => {
     setupMobileSidebar();
+    setupNotificationsBell();
     initializeDashboard();
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
