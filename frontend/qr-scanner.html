@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AttendAI | Student QR Scanner</title>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --panel: #121821;
+            --border: #26313e;
+            --text: #f3f6fa;
+            --muted: #8995a5;
+            --green: #8be28b;
+            --red: #ff7777;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 24px 16px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            margin: 20px auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            width: 54px;
+            height: 54px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 14px;
+            border-radius: 15px;
+            background: var(--green);
+            color: #102014;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        h1 {
+            font-size: 25px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .card {
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--panel);
+        }
+
+        .card h2 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #0d131b;
+            color: var(--text);
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--green);
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 9px;
+            background: var(--green);
+            color: #102014;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            margin-top: 10px;
+            border: 1px solid var(--border);
+            background: #18212c;
+            color: var(--text);
+        }
+
+        #reader {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 12px;
+            margin: 18px 0;
+        }
+
+        .message {
+            display: none;
+            margin-top: 16px;
+            padding: 13px;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            display: block;
+            color: var(--green);
+            background: #14271b;
+            border: 1px solid #315b3b;
+        }
+
+        .error {
+            display: block;
+            color: var(--red);
+            background: #2a1719;
+            border: 1px solid #603033;
+        }
+
+        .info {
+            display: block;
+            color: #b8c9ff;
+            background: #172039;
+            border: 1px solid #2c3f72;
+        }
+
+        .footer {
+            text-align: center;
+            color: #657181;
+            font-size: 10px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+
+        <header class="header">
+            <div class="logo">A</div>
+            <h1>AttendAI</h1>
+            <p class="subtitle">Student Attendance Portal</p>
+        </header>
+
+        <section class="card">
+            <h2>Scan Attendance QR</h2>
+            <p class="description">
+                Tap <strong>Start Camera &amp; Scan</strong> and point your phone at the teacher's
+                live rotating QR code. The session ID is auto-detected from the QR &mdash; no manual entry needed.
+            </p>
+
+            <div class="field">
+                <label for="sessionId">Class Session ID (Optional - auto-detected from QR)</label>
+                <input
+                    type="number"
+                    id="sessionId"
+                    min="1"
+                    step="1"
+                    placeholder="Leave blank — auto-detected from the QR code"
+                >
+            </div>
+
+            <button id="startButton">Start Camera & Scan</button>
+            <button id="stopButton" class="secondary" disabled>Stop Camera</button>
+
+            <div id="reader"></div>
+            <div id="message" class="message" role="status" aria-live="polite"></div>
+        </section>
+
+        <p style="text-align:center;margin-top:20px;display:flex;justify-content:center;gap:18px;">
+            <a href="dashboard.html" style="color:var(--green);text-decoration:none;font-weight:600;font-size:13px;">← Back to Dashboard</a>
+            <a href="#" id="logoutLink" style="color:#ff8b8b;text-decoration:none;font-weight:600;font-size:13px;">Sign out</a>
+        </p>
+
+        <footer class="footer">
+            AttendAI © 2026 · Smart Attendance System
+        </footer>
+    </main>
+
+    <script>
+        const API_BASE_URL = "/api";
+
+        const token = sessionStorage.getItem("attendai_token");
+        const role = (sessionStorage.getItem("attendai_role") || "").toUpperCase();
+
+        if (!token) {
+            window.location.replace("index.html");
+        }
+
+        if (role !== "STUDENT" && role !== "ADMIN") {
+            window.location.replace("dashboard.html");
+        }
+
+        const sessionInput = document.getElementById("sessionId");
+        const startButton = document.getElementById("startButton");
+        const stopButton = document.getElementById("stopButton");
+        const messageBox = document.getElementById("message");
+
+        let scanner = null;
+        let processing = false;
+
+        function showMessage(message, type) {
+            messageBox.textContent = message;
+            messageBox.className = "message " + type;
+        }
+
+        function getDeviceId() {
+            const KEY = "attendai_device_id";
+            let id = localStorage.getItem(KEY);
+            if (!id) {
+                id = (window.crypto && crypto.randomUUID)
+                    ? crypto.randomUUID()
+                    : "dev-" + Date.now() + "-" + Math.random().toString(36).slice(2, 12);
+                localStorage.setItem(KEY, id);
+            }
+            return id;
+        }
+
+        function getTokenFromQR(decodedText) {
+            const value = decodedText.trim();
+
+            try {
+                const parsed = JSON.parse(value);
+                if (parsed && typeof parsed.token === "string") {
+                    return parsed.token;
+                }
+            } catch (_) {
+                // Not JSON: treat complete QR as token
+            }
+
+            return value;
+        }
+
+        async function submitAttendance(decodedText) {
+            if (processing) return;
+            processing = true;
+
+            try {
+                if (!token) {
+                    throw new Error("Please log in with your student account first.");
+                }
+
+                if (role !== "STUDENT" && role !== "ADMIN") {
+                    throw new Error("Please log in using a student account.");
+                }
+
+                const qrToken = getTokenFromQR(decodedText);
+
+                // Auto-detect session ID from token if not provided manually
+                let sessionId = Number(sessionInput.value);
+
+                try {
+                    const parts = qrToken.split(".");
+                    if (parts.length === 2) {
+                        let b64 = parts[0].replace(/-/g, "+").replace(/_/g, "/");
+                        while (b64.length % 4) b64 += "=";
+                        const payload = JSON.parse(atob(b64));
+                        if (payload && Number.isInteger(Number(payload.session_id)) && Number(payload.session_id) >= 1) {
+                            sessionId = Number(payload.session_id);
+                            sessionInput.value = sessionId;
+                        }
+                    }
+                } catch (_) {}
+
+                if (!Number.isInteger(sessionId) || sessionId < 1) {
+                    throw new Error("Please enter a valid session ID or scan an active AttendAI session QR code.");
+                }
+
+                showMessage("QR scanned. Verifying attendance...", "info");
+
+                const response = await fetch(
+                    API_BASE_URL + "/qr/verify",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + token
+                        },
+                        body: JSON.stringify({
+                            session_id: sessionId,
+                            token: qrToken,
+                            device_id: getDeviceId()
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    if (response.status === 409) {
+                        showMessage(data.message || "Attendance has already been recorded for this session.", "info");
+                        await stopScanner();
+                        return;
+                    }
+                    throw new Error(data.message || "Attendance verification failed.");
+                }
+
+                showMessage(
+                    "Attendance recorded successfully! Status: " +
+                    data.status + ". Session ID: " + data.session_id + ".",
+                    "success"
+                );
+
+                await stopScanner();
+
+            } catch (error) {
+                showMessage(error.message || "Unable to verify attendance.", "error");
+            } finally {
+                setTimeout(() => { processing = false; }, 2000);
+            }
+        }
+
+        async function startScanner() {
+            if (!token) {
+                showMessage(
+                    "No login session found. Please sign in using a student account.",
+                    "error"
+                );
+                return;
+            }
+
+            if (role !== "STUDENT") {
+                showMessage(
+                    "This scanner is for student accounts. Log out and sign in as a student.",
+                    "error"
+                );
+                return;
+            }
+
+            if (scanner) return;
+
+            if (typeof Html5Qrcode === "undefined") {
+                showMessage(
+                    "QR scanner library failed to load. Please check your internet connection and refresh the page.",
+                    "error"
+                );
+                return;
+            }
+
+            try {
+                processing = false;
+                scanner = new Html5Qrcode("reader");
+
+                startButton.disabled = true;
+                stopButton.disabled = false;
+
+                showMessage("Requesting camera access...", "info");
+
+                await scanner.start(
+                    { facingMode: "environment" },
+                    {
+                        fps: 10,
+                        qrbox: { width: 230, height: 230 }
+                    },
+                    async (decodedText) => {
+                        if (processing) return;
+
+                        // Stop scanning additional frames while this QR is verified.
+                        await submitAttendance(decodedText);
+                    },
+                    () => {
+                        // Ignore ordinary frames where no QR is detected.
+                    }
+                );
+
+                showMessage("Camera ready. Point it at your teacher's QR code.", "info");
+
+            } catch (error) {
+                console.error("Camera error:", error);
+
+                await stopScanner();
+
+                // Provide a helpful message for ngrok / mobile users
+                const isPermission = error && (error.name === "NotAllowedError" || /permission/i.test(error.message || ""));
+                const isHttps = location.protocol !== "https:" && location.hostname !== "localhost";
+
+                let hint = "";
+                if (isHttps) {
+                    hint = " ⚠️ Camera requires HTTPS. Make sure you are using the ngrok HTTPS link (https://...), not http://.";
+                } else if (isPermission) {
+                    hint = " Tap your browser's address bar → site settings → allow camera, then try again.";
+                }
+
+                showMessage(
+                    "Could not start the camera. Grant camera permission in your browser and ensure you are on HTTPS." +
+                    hint + " Details: " +
+                    (error.message || "Camera unavailable."),
+                    "error"
+                );
+            }
+        }
+
+        async function stopScanner() {
+            if (scanner) {
+                try {
+                    if (scanner.isScanning) {
+                        await scanner.stop();
+                    }
+                    await scanner.clear();
+                } catch (error) {
+                    console.warn("Scanner cleanup:", error);
+                }
+
+                scanner = null;
+            }
+
+            startButton.disabled = false;
+            stopButton.disabled = true;
+        }
+
+        startButton.addEventListener("click", startScanner);
+        stopButton.addEventListener("click", stopScanner);
+
+        document.getElementById("logoutLink")?.addEventListener("click", (e) => {
+            e.preventDefault();
+            sessionStorage.clear();
+            window.location.replace("index.html");
+        });
+
+        window.addEventListener("beforeunload", () => {
+            if (scanner && scanner.isScanning) {
+                scanner.stop().catch(() => {});
+            }
+        });
+    </script>
+</body>
+</html>

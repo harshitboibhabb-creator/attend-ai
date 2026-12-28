@@ -1,0 +1,26 @@
+{
+  "name": "attendai",
+  "version": "2.0.0",
+  "description": "Smart Attendance Management & Anti-Proxy System with Predictive Risk Analytics",
+  "main": "frontend-server.js",
+  "scripts": {
+    "start": "node frontend-server.js",
+    "backend": "cd node_backend && node server.js",
+    "frontend": "node frontend-server.js",
+    "test": "node node_backend/scripts/test_e2e_dashboards.js",
+    "validate": "node node_backend/scripts/validate_frontend.js"
+  },
+  "keywords": [
+    "attendance",
+    "qr-attendance",
+    "anti-proxy",
+    "machine-learning",
+    "sqlite",
+    "express"
+  ],
+  "author": "AttendAI Team",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

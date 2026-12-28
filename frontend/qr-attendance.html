@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AttendAI | QR Attendance</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --panel: #121821;
+            --panel-light: #18212c;
+            --border: #26313e;
+            --text: #f3f6fa;
+            --muted: #8995a5;
+            --green: #8be28b;
+            --green-dark: #1b3928;
+            --red: #ff7777;
+            --amber: #f4c66a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, sans-serif;
+            min-height: 100vh;
+        }
+
+        button, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .topbar {
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 6%;
+            background: #0e131a;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--green);
+            color: #102014;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .brand h1 {
+            font-size: 20px;
+        }
+
+        .brand p {
+            margin-top: 4px;
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button {
+            padding: 11px 15px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            background: var(--panel-light);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .button:hover {
+            border-color: var(--green);
+        }
+
+        .button-primary {
+            background: var(--green);
+            color: #102014;
+            border-color: var(--green);
+        }
+
+        .container {
+            width: min(1050px, 90%);
+            margin: 42px auto;
+        }
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .heading h2 {
+            font-size: 28px;
+            letter-spacing: -1px;
+        }
+
+        .heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 9px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            border: 1px solid var(--border);
+            background: var(--panel);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h3 {
+            font-size: 15px;
+        }
+
+        .panel-header p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 6px;
+            line-height: 1.6;
+        }
+
+        .panel-body {
+            padding: 22px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px;
+            background: #0d131b;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: var(--green);
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .button-row .button {
+            flex: 1;
+        }
+
+        .message {
+            display: none;
+            margin-top: 18px;
+            padding: 13px;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .message.error {
+            display: block;
+            color: var(--red);
+            background: #2a1719;
+            border: 1px solid #603033;
+        }
+
+        .message.success {
+            display: block;
+            color: var(--green);
+            background: #14271b;
+            border: 1px solid #315b3b;
+        }
+
+        .qr-panel {
+            text-align: center;
+        }
+
+        .qr-stage {
+            min-height: 310px;
+            display: grid;
+            place-items: center;
+            background: #f5f7fa;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .qr-stage img {
+            width: min(100%, 260px);
+            height: auto;
+            image-rendering: pixelated;
+        }
+
+        .qr-placeholder {
+            color: #526071;
+            font-size: 12px;
+            line-height: 1.8;
+            max-width: 240px;
+        }
+
+        .qr-placeholder strong {
+            display: block;
+            color: #1b2634;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .timer {
+            margin-top: 22px;
+        }
+
+        .timer-label {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 9px;
+        }
+
+        .timer-label strong {
+            color: var(--green);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #27313c;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 100%;
+            background: var(--green);
+            transition: width .15s linear;
+        }
+
+        .qr-state {
+            margin-top: 15px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .security-note {
+            margin-top: 22px;
+            padding: 16px;
+            background: #101b15;
+            border: 1px solid #284333;
+            border-radius: 11px;
+            color: #b4c8b8;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .security-note strong {
+            color: var(--green);
+        }
+
+        .footer {
+            text-align: center;
+            color: #657181;
+            font-size: 10px;
+            margin: 35px 0;
+        }
+
+        @media (max-width: 760px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin: 28px auto;
+            }
+
+            .topbar {
+                padding: 15px 5%;
+            }
+
+            .heading h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="logo">A</div>
+        <div>
+            <h1>AttendAI</h1>
+            <p>SMART ATTENDANCE SYSTEM</p>
+        </div>
+    </div>
+
+    <div class="top-actions">
+        <button class="button" id="dashboardButton">← Dashboard</button>
+        <button class="button" id="logoutButton">Logout</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h2>QR Attendance</h2>
+        <p>Generate a time-limited QR code for a scheduled class session.</p>
+    </section>
+
+    <div class="layout">
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Class Session</h3>
+                <p>Select the session for which you want to generate an attendance QR code.</p>
+            </div>
+
+            <div class="panel-body">
+                <div class="field">
+                    <label for="sessionSelect">Scheduled Session ID</label>
+                    <select id="sessionSelect">
+                        <option value="">Enter a session ID below</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="manualSessionId">Or enter a session ID</label>
+                    <p style="color:var(--muted);font-size:11px;margin-bottom:8px;">Leave blank if you selected a scheduled session above.</p>
+                    <input
+                        id="manualSessionId"
+                        type="number"
+                        min="1"
+                        step="1"
+                        placeholder="e.g. 2"
+                        style="width:100%;padding:13px;background:#0d131b;color:#f3f6fa;border:1px solid #26313e;border-radius:9px;"
+                    >
+                </div>
+
+                <div class="button-row">
+                    <button class="button button-primary" id="generateButton">
+                        Generate QR
+                    </button>
+                    <button class="button" id="copyTokenButton" disabled>
+                        Copy Token
+                    </button>
+                    <button class="button" id="stopButton" disabled>
+                        Stop
+                    </button>
+                </div>
+
+                <div id="message" class="message" role="status" aria-live="polite"></div>
+
+                <div class="security-note">
+                    <strong>Security settings</strong><br>
+                    QR refresh interval: 5 seconds<br>
+                    Token validity: 10 seconds<br>
+                    Duplicate attendance: blocked by the backend
+                </div>
+            </div>
+        </section>
+
+        <section class="panel qr-panel">
+            <div class="panel-header" style="text-align:left;">
+                <h3>Live Attendance QR</h3>
+                <p>Students must scan using an authenticated student account.</p>
+            </div>
+
+            <div class="panel-body">
+                <div class="qr-stage" id="qrStage">
+                    <div class="qr-placeholder">
+                        <strong>QR not generated</strong>
+                        Select or enter a scheduled session ID, then click Generate QR.
+                    </div>
+                </div>
+
+                <div class="timer">
+                    <div class="timer-label">
+                        <span>Next refresh</span>
+                        <strong id="countdown">—</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                </div>
+
+                <p class="qr-state" id="qrState">
+                    Waiting for a class session.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+    <footer class="footer">
+        AttendAI © 2026 · Attendance Risk Predictor & Anti-Proxy Management System
+    </footer>
+</main>
+
+<script>
+    const API_BASE_URL = "/api";
+    const token = sessionStorage.getItem("attendai_token");
+    const role = (sessionStorage.getItem("attendai_role") || "").toUpperCase();
+
+    if (!token) {
+        window.location.replace("index.html");
+    } else if (role !== "TEACHER" && role !== "ADMIN") {
+        window.location.replace("dashboard.html");
+    }
+
+    const sessionSelect = document.getElementById("sessionSelect");
+    const manualSessionId = document.getElementById("manualSessionId");
+    const generateButton = document.getElementById("generateButton");
+    const copyTokenButton = document.getElementById("copyTokenButton");
+    const stopButton = document.getElementById("stopButton");
+    const qrStage = document.getElementById("qrStage");
+    const countdown = document.getElementById("countdown");
+    const progressBar = document.getElementById("progressBar");
+    const qrState = document.getElementById("qrState");
+    const messageBox = document.getElementById("message");
+
+    const ROTATION_SECONDS = 5;
+
+    let refreshTimer = null;
+    let countdownTimer = null;
+    let refreshAt = 0;
+    let isRunning = false;
+    let currentSessionId = null;
+    let currentToken = "";
+
+    async function loadScheduledSessions() {
+        if (role !== "TEACHER") return;
+        try {
+            const subRes = await fetch(API_BASE_URL + "/subjects", {
+                headers: { "Authorization": "Bearer " + token }
+            });
+            if (!subRes.ok) return;
+            const subData = await subRes.json();
+            const subjects = Array.isArray(subData.subjects) ? subData.subjects : [];
+            const options = [];
+
+            for (const sub of subjects) {
+                const sessRes = await fetch(API_BASE_URL + "/sessions/subject/" + sub.id, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                if (!sessRes.ok) continue;
+                const sessData = await sessRes.json();
+                const sessions = (sessData.sessions || []).filter(s => s.status === "SCHEDULED");
+                for (const s of sessions) {
+                    const label = `[#${s.id}] ${sub.subject_code || sub.subject_name} · ${s.session_date}${s.topic ? " · " + s.topic : ""}`;
+                    options.push({ id: s.id, label });
+                }
+            }
+
+            sessionSelect.replaceChildren();
+            const defaultOpt = document.createElement("option");
+            defaultOpt.value = "";
+            defaultOpt.textContent = options.length ? "Select a scheduled session..." : "No scheduled sessions found";
+            sessionSelect.appendChild(defaultOpt);
+
+            for (const opt of options) {
+                const el = document.createElement("option");
+                el.value = String(opt.id);
+                el.textContent = opt.label;
+                sessionSelect.appendChild(el);
+            }
+        } catch (err) {
+            console.warn("Could not load scheduled sessions:", err);
+        }
+    }
+
+    function showMessage(message, type) {
+        messageBox.textContent = message;
+        messageBox.className = "message " + type;
+    }
+
+    function clearMessage() {
+        messageBox.textContent = "";
+        messageBox.className = "message";
+    }
+
+    function selectedSessionId() {
+        const chosen = sessionSelect.value || manualSessionId.value;
+        const id = Number(chosen);
+
+        if (!Number.isInteger(id) || id < 1) {
+            throw new Error("Please select or enter a valid session ID.");
+        }
+
+        return id;
+    }
+
+    async function generateQR() {
+        if (!isRunning) return;
+
+        try {
+            const response = await fetch(
+                API_BASE_URL + "/qr/session/" + currentSessionId,
+                {
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!isRunning) return;
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to generate QR.");
+            }
+
+            currentToken = data.token || "";
+            copyTokenButton.disabled = !currentToken;
+
+            qrStage.replaceChildren();
+
+            const image = document.createElement("img");
+            image.src = data.qr_code;
+            image.alt = "Attendance QR code for session " + currentSessionId;
+            qrStage.appendChild(image);
+
+            const rotation = Number(data.rotation_seconds) || ROTATION_SECONDS;
+
+            refreshAt = Date.now() + rotation * 1000;
+            countdown.textContent = rotation + "s";
+            progressBar.style.width = "100%";
+
+            qrState.textContent =
+                "Session " + currentSessionId +
+                " · QR updated at " + new Date().toLocaleTimeString();
+
+            scheduleNextRefresh(rotation);
+
+        } catch (error) {
+            stopQR(false);
+            showMessage(error.message, "error");
+            qrState.textContent = "QR generation stopped.";
+            console.error("QR generation error:", error);
+        }
+    }
+
+    function scheduleNextRefresh(seconds) {
+        clearTimeout(refreshTimer);
+        clearInterval(countdownTimer);
+
+        refreshTimer = setTimeout(generateQR, seconds * 1000);
+
+        countdownTimer = setInterval(() => {
+            const remaining = Math.max(0, refreshAt - Date.now());
+            const secondsLeft = Math.ceil(remaining / 1000);
+
+            countdown.textContent = secondsLeft + "s";
+            progressBar.style.width =
+                (remaining / (seconds * 1000) * 100) + "%";
+        }, 100);
+    }
+
+    function stopQR(showStatus = true) {
+        isRunning = false;
+        clearTimeout(refreshTimer);
+        clearInterval(countdownTimer);
+
+        refreshTimer = null;
+        countdownTimer = null;
+
+        generateButton.disabled = false;
+        copyTokenButton.disabled = true;
+        currentToken = "";
+        stopButton.disabled = true;
+
+        countdown.textContent = "—";
+        progressBar.style.width = "0%";
+
+        if (showStatus) {
+            qrState.textContent = "QR generation stopped.";
+        }
+    }
+
+    generateButton.addEventListener("click", () => {
+        if (role !== "TEACHER") {
+            showMessage("Only teacher accounts can generate QR codes.", "error");
+            return;
+        }
+
+        try {
+            currentSessionId = selectedSessionId();
+            clearMessage();
+
+            stopQR(false);
+            isRunning = true;
+
+            generateButton.disabled = true;
+            stopButton.disabled = false;
+
+            qrState.textContent = "Generating QR code...";
+            generateQR();
+
+        } catch (error) {
+            showMessage(error.message, "error");
+        }
+    });
+
+    copyTokenButton.addEventListener("click", async () => {
+        if (!currentToken) return;
+        try {
+            await navigator.clipboard.writeText(currentToken);
+            showMessage("Active QR token copied to clipboard.", "success");
+        } catch (_) {
+            showMessage("Could not copy automatically. Token: " + currentToken, "success");
+        }
+    });
+
+    stopButton.addEventListener("click", () => {
+        stopQR();
+        showMessage("QR refresh stopped.", "success");
+    });
+
+    document.getElementById("dashboardButton").addEventListener("click", () => {
+        window.location.href = "dashboard.html";
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+        sessionStorage.removeItem("attendai_token");
+        sessionStorage.removeItem("attendai_role");
+        sessionStorage.removeItem("attendai_name");
+        sessionStorage.removeItem("attendai_username");
+        window.location.replace("index.html");
+    });
+
+    if (role !== "TEACHER") {
+        generateButton.disabled = true;
+        showMessage("Log in with a teacher account to generate QR codes.", "error");
+    } else {
+        loadScheduledSessions();
+    }
+</script>
+
+</body>
+</html>
+

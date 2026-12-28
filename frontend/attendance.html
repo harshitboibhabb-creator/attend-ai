@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AttendAI | Attendance Management</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .topbar {
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 6%;
+            background: #0e131a;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #4ade80;
+            color: #102014;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .brand h1 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .brand p {
+            margin: 2px 0 0;
+            font-size: 10px;
+            opacity: 0.7;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .top-btn {
+            width: auto;
+            padding: 8px 14px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 8px;
+            color: #f1f5fa;
+            background: #182232;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .top-btn:hover {
+            border-color: #4ade80;
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 24px;
+        }
+
+        .card {
+            padding: 24px;
+            margin: 22px 0;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 14px;
+            background: rgba(255,255,255,.04);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        input, select {
+            border: 1px solid rgba(255,255,255,.2);
+            background: #171717;
+            color: inherit;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            background: #4ade80;
+            color: #111827;
+        }
+
+        button:hover {
+            opacity: .88;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .secondary-button {
+            background: #64748b;
+            color: white;
+        }
+
+        .danger-button {
+            background: #dc2626;
+            color: white;
+        }
+
+        .message {
+            margin-top: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            color: #4ade80;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        .muted {
+            opacity: .75;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+            text-align: left;
+        }
+
+        th {
+            background: rgba(255,255,255,.06);
+        }
+
+        td select {
+            min-width: 120px;
+        }
+
+        .session-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .session-item {
+            padding: 16px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 10px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .session-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .session-actions button {
+            width: auto;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 6px;
+            background: rgba(255,255,255,.08);
+            font-size: .85rem;
+        }
+
+        .safe {
+            color: #4ade80;
+        }
+
+        .moderate {
+            color: #facc15;
+        }
+
+        .high {
+            color: #f87171;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .stat {
+            padding: 16px;
+            border-radius: 10px;
+            background: rgba(255,255,255,.05);
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 1.4rem;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 650px) {
+            .page-container {
+                margin: 10px auto;
+                padding: 12px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .session-item {
+                grid-template-columns: 1fr;
+            }
+
+            .session-actions button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<header class="topbar">
+    <div class="brand">
+        <div class="logo">A</div>
+        <div>
+            <h1>AttendAI</h1>
+            <p>FACULTY ATTENDANCE MANAGER</p>
+        </div>
+    </div>
+    <div class="top-actions">
+        <a href="dashboard.html" class="top-btn">← Dashboard</a>
+        <button id="logoutButton" class="top-btn" style="background:rgba(255,114,114,0.1);color:#ff8b8b;border-color:rgba(255,114,114,0.3);">Sign out</button>
+    </div>
+</header>
+<main class="page-container">
+
+    <h1>Attendance Management</h1>
+    <p class="muted">
+        Create class sessions, mark attendance and monitor student attendance records.
+    </p>
+
+    <!-- SUBJECT SELECTION -->
+    <section class="card">
+        <h2>1. Select Subject</h2>
+
+        <div class="form-grid">
+            <div>
+                <label for="subjectSelect">Subject</label>
+                <select id="subjectSelect">
+                    <option value="">Loading subjects...</option>
+                </select>
+            </div>
+
+            <div>
+                <button type="button" id="refreshButton"
+                    class="secondary-button">
+                    Refresh Data
+                </button>
+            </div>
+        </div>
+
+        <p id="pageMessage" class="message" role="status"></p>
+    </section>
+
+    <!-- CREATE CLASS SESSION -->
+    <section class="card">
+        <h2>2. Create Class Session</h2>
+
+        <form id="sessionForm" class="form-grid">
+            <div>
+                <label for="sessionDate">Class Date</label>
+                <input type="date" id="sessionDate" required>
+            </div>
+
+            <div>
+                <label for="sessionTopic">Topic</label>
+                <input type="text" id="sessionTopic"
+                    maxlength="200" placeholder="e.g. Database Normalization">
+            </div>
+
+            <div>
+                <button type="submit" id="createSessionButton">
+                    Create Session
+                </button>
+            </div>
+        </form>
+
+        <p id="sessionMessage" class="message" role="status"></p>
+    </section>
+
+    <!-- CLASS SESSIONS -->
+    <section class="card">
+        <h2>3. Class Sessions</h2>
+        <p class="muted">
+            Select a session to mark attendance. A session must be completed
+            before manual attendance can be recorded.
+        </p>
+
+        <div id="sessionList" class="session-list">
+            <p class="muted">Select a subject to load class sessions.</p>
+        </div>
+    </section>
+
+    <!-- MARK ATTENDANCE -->
+    <section class="card" id="markAttendanceCard">
+        <h2>4. Mark Attendance</h2>
+
+        <p id="selectedSessionMessage" class="muted">
+            Select a completed class session above.
+        </p>
+
+        <div id="attendanceArea" hidden>
+            <div class="form-grid">
+                <div>
+                    <label for="attendanceSearch">Search Student</label>
+                    <input type="search" id="attendanceSearch"
+                        placeholder="Search name or roll number">
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Roll Number</th>
+                            <th>Student Name</th>
+                            <th>Attendance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceBody"></tbody>
+                </table>
+            </div>
+
+            <button type="button" id="saveAttendanceButton"
+                style="margin-top:18px;">
+                Save Attendance
+            </button>
+
+            <p id="attendanceMessage" class="message" role="status"></p>
+        </div>
+    </section>
+
+    <!-- ATTENDANCE SUMMARY -->
+    <section class="card">
+        <h2>5. Attendance Summary</h2>
+        <button type="button" id="downloadPdfButton" class="secondary-button" style="max-width:260px; margin-top:12px;">Download Attendance Report (PDF)</button>
+        <p id="pdfMessage" class="message" role="status"></p>
+        <p class="muted">
+            Summary is calculated from completed class sessions.
+        </p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll Number</th>
+                        <th>Student Name</th>
+                        <th>Attended</th>
+                        <th>Conducted</th>
+                        <th>Percentage</th>
+                        <th>Risk Status</th>
+                    </tr>
+                </thead>
+                <tbody id="summaryBody">
+                    <tr>
+                        <td colspan="6">Select a subject to load the summary.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ATTENDANCE RECORDS -->
+    <section class="card">
+        <h2>6. Attendance Records</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Roll Number</th>
+                        <th>Student Name</th>
+                        <th>Status</th>
+                        <th>Method</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsBody">
+                    <tr>
+                        <td colspan="5">Select a subject to load records.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <p><a href="dashboard.html">← Back to Dashboard</a></p>
+
+</main>
+<script src="libs/jspdf.umd.min.js"></script>
+<script src="libs/jspdf.plugin.autotable.min.js"></script>
+<script>
+"use strict";
+
+const API = "/api";
+const token = sessionStorage.getItem("attendai_token");
+const role = (sessionStorage.getItem("attendai_role") || "").toUpperCase();
+
+if (!token) {
+    window.location.replace("index.html");
+} else if (role !== "TEACHER" && role !== "ADMIN") {
+    window.location.replace("dashboard.html");
+}
+
+const subjectSelect = document.getElementById("subjectSelect");
+const pageMessage = document.getElementById("pageMessage");
+const sessionMessage = document.getElementById("sessionMessage");
+const sessionList = document.getElementById("sessionList");
+const attendanceArea = document.getElementById("attendanceArea");
+const attendanceBody = document.getElementById("attendanceBody");
+const summaryBody = document.getElementById("summaryBody");
+const recordsBody = document.getElementById("recordsBody");
+
+let sessions = [];
+let enrolledStudents = [];
+let selectedSessionId = null;
+let attendanceLoadedSessionId = null;
+let savingAttendance = false;
+let latestSummaryData = null;
+
+function showMessage(element, message, type = "") {
+    element.textContent = message;
+    element.className = "message " + type;
+}
+
+async function apiRequest(path, options = {}) {
+    if (!token) {
+        throw new Error("Please log in again to continue.");
+    }
+
+    const headers = {
+        Authorization: "Bearer " + token,
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers
+    };
+
+    const response = await fetch(API + path, {
+        ...options,
+        headers
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || data.error || `Request failed (${response.status}).`
+        );
+    }
+
+    return data;
+}
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+function getSubjectId() {
+    return Number(subjectSelect.value) || null;
+}
+
+function getStudentId(student) {
+    return Number(student.student_id ?? student.id);
+}
+
+function getStudentName(student) {
+    return student.full_name ||
+        student.student_name ||
+        student.name ||
+        "Unnamed Student";
+}
+
+function getRisk(percentage, conducted) {
+    if (!conducted) {
+        return { label: "NO DATA", css: "" };
+    }
+
+    if (percentage < 75) {
+        return { label: "HIGH RISK", css: "high" };
+    }
+
+    if (percentage <= 80) {
+        return { label: "MODERATE RISK", css: "moderate" };
+    }
+
+    return { label: "SAFE", css: "safe" };
+}
+
+function resetAttendance() {
+    selectedSessionId = null;
+    attendanceLoadedSessionId = null;
+    enrolledStudents = [];
+    attendanceArea.hidden = true;
+    attendanceBody.replaceChildren();
+
+    document.getElementById("selectedSessionMessage").textContent =
+        "Select a completed class session above.";
+
+    showMessage(document.getElementById("attendanceMessage"), "");
+}
+
+async function loadSubjects() {
+    if (!token) {
+        throw new Error("Please log in again.");
+    }
+
+    const data = await apiRequest("/subjects");
+    const subjects = Array.isArray(data)
+        ? data
+        : data.subjects || data.data || data.results || [];
+
+    subjectSelect.replaceChildren(new Option("Select subject", ""));
+
+    subjects.forEach(subject => {
+        const id = subject.id ?? subject.subject_id;
+        const name = subject.subject_name || subject.name || "Subject";
+        const code = subject.subject_code || "";
+
+        subjectSelect.add(new Option(
+            code ? `${code} — ${name}` : name,
+            String(id)
+        ));
+    });
+
+    if (!subjects.length) {
+        showMessage(pageMessage, "No subjects found for this account.");
+    }
+}
+
+async function loadSessions() {
+    const subjectId = getSubjectId();
+
+    resetAttendance();
+
+    if (!subjectId) {
+        sessions = [];
+        sessionList.textContent = "Select a subject to load class sessions.";
+        return;
+    }
+
+    const data = await apiRequest(
+        `/sessions/subject/${encodeURIComponent(subjectId)}`
+    );
+
+    sessions = Array.isArray(data.sessions) ? data.sessions : [];
+
+    renderSessions();
+}
+
+function renderSessions() {
+    sessionList.replaceChildren();
+
+    if (!sessions.length) {
+        sessionList.textContent = "No class sessions found for this subject.";
+        return;
+    }
+
+    sessions.forEach(session => {
+        const item = document.createElement("div");
+        item.className = "session-item";
+
+        const details = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = session.topic || "Class session";
+
+        const info = document.createElement("p");
+        info.textContent =
+            `${session.session_date} · Session #${session.id}`;
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = session.status;
+
+        details.append(title, info, status);
+
+        const actions = document.createElement("div");
+        actions.className = "session-actions";
+
+        if (session.status === "SCHEDULED") {
+            const completeButton = document.createElement("button");
+            completeButton.textContent = "Mark Completed";
+            completeButton.addEventListener("click", () => {
+                updateSessionStatus(session.id, "COMPLETED");
+            });
+            actions.appendChild(completeButton);
+
+            const cancelButton = document.createElement("button");
+            cancelButton.textContent = "Cancel";
+            cancelButton.className = "danger-button";
+            cancelButton.addEventListener("click", () => {
+                updateSessionStatus(session.id, "CANCELLED");
+            });
+            actions.appendChild(cancelButton);
+        }
+
+        if (session.status === "COMPLETED") {
+            const markButton = document.createElement("button");
+            markButton.textContent = "Mark Attendance";
+            markButton.addEventListener("click", () => {
+                selectSession(session.id);
+            });
+            actions.appendChild(markButton);
+        }
+
+        item.append(details, actions);
+        sessionList.appendChild(item);
+    });
+}
+
+async function updateSessionStatus(sessionId, status) {
+    const message = `Mark this session as ${status.toLowerCase()}?`;
+
+    if (!confirm(message)) {
+        return;
+    }
+
+    try {
+        await apiRequest(
+            `/sessions/${encodeURIComponent(sessionId)}/status`,
+            {
+                method: "PATCH",
+                body: JSON.stringify({ status })
+            }
+        );
+
+        showMessage(
+            sessionMessage,
+            `Session marked ${status.toLowerCase()} successfully.`,
+            "success"
+        );
+
+        await loadSessions();
+        await loadSummaryAndRecords();
+    } catch (error) {
+        showMessage(sessionMessage, error.message, "error");
+    }
+}
+
+async function selectSession(sessionId) {
+    const session = sessions.find(
+        item => Number(item.id) === Number(sessionId)
+    );
+
+    if (!session || session.status !== "COMPLETED") {
+        showMessage(
+            document.getElementById("attendanceMessage"),
+            "Choose a completed session.",
+            "error"
+        );
+        return;
+    }
+
+    selectedSessionId = Number(sessionId);
+    attendanceLoadedSessionId = null;
+    attendanceArea.hidden = true;
+
+    document.getElementById("selectedSessionMessage").textContent =
+        `Loading students for ${session.session_date}...`;
+
+    try {
+        const subjectId = getSubjectId();
+
+        const [enrollmentData, recordsData] = await Promise.all([
+            apiRequest(`/enrollments/subject/${encodeURIComponent(subjectId)}`),
+            apiRequest(`/attendance/subject/${encodeURIComponent(subjectId)}`)
+        ]);
+
+        enrolledStudents = Array.isArray(enrollmentData.students)
+            ? enrollmentData.students
+            : [];
+
+        const records = Array.isArray(recordsData.records)
+            ? recordsData.records
+            : Array.isArray(recordsData.attendance)
+                ? recordsData.attendance
+                : Array.isArray(recordsData)
+                    ? recordsData
+                    : [];
+
+        const existing = records.filter(record =>
+            Number(record.session_id) === Number(sessionId)
+        );
+
+        renderAttendanceForm(existing);
+
+        document.getElementById("selectedSessionMessage").textContent =
+            `Session #${session.id} · ${session.session_date} · ${session.topic || "Class session"}`;
+
+        attendanceArea.hidden = false;
+        attendanceLoadedSessionId = Number(sessionId);
+    } catch (error) {
+        document.getElementById("selectedSessionMessage").textContent =
+            error.message;
+    }
+}
+
+function renderAttendanceForm(existingRecords) {
+    attendanceBody.replaceChildren();
+
+    const existingByStudent = new Map(
+        existingRecords.map(record => [
+            Number(record.student_id),
+            record
+        ])
+    );
+
+    enrolledStudents.forEach(student => {
+        const studentId = getStudentId(student);
+        const existing = existingByStudent.get(studentId);
+
+        const row = document.createElement("tr");
+        row.dataset.studentId = String(studentId);
+        row.dataset.search =
+            `${getStudentName(student)} ${student.roll_no || ""}`.toLowerCase();
+
+        const rollCell = document.createElement("td");
+        rollCell.textContent = student.roll_no || "—";
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = getStudentName(student);
+
+        const statusCell = document.createElement("td");
+        const select = document.createElement("select");
+        select.className = "attendance-status";
+        select.dataset.studentId = String(studentId);
+
+        select.add(new Option("Present", "PRESENT"));
+        select.add(new Option("Absent", "ABSENT"));
+
+        if (existing) {
+            select.value = existing.status;
+            select.disabled = true;
+        }
+
+        statusCell.appendChild(select);
+        row.append(rollCell, nameCell, statusCell);
+        attendanceBody.appendChild(row);
+    });
+
+    if (!enrolledStudents.length) {
+        attendanceBody.innerHTML =
+            '<tr><td colspan="3">No students are enrolled in this subject.</td></tr>';
+    }
+
+    const hasUnmarked = enrolledStudents.some(student =>
+        !existingByStudent.has(getStudentId(student))
+    );
+
+    const saveButton = document.getElementById("saveAttendanceButton");
+    saveButton.disabled = !hasUnmarked;
+
+    showMessage(
+        document.getElementById("attendanceMessage"),
+        hasUnmarked
+            ? "Choose Present or Absent for each unmarked student."
+            : "Attendance has already been recorded for all enrolled students.",
+        hasUnmarked ? "" : "success"
+    );
+}
+
+async function saveAttendance() {
+    if (savingAttendance) return;
+
+    const sessionId = selectedSessionId;
+
+    if (!sessionId || attendanceLoadedSessionId !== sessionId) {
+        showMessage(
+            document.getElementById("attendanceMessage"),
+            "Select a completed session first.",
+            "error"
+        );
+        return;
+    }
+
+    const unmarked = Array.from(
+        attendanceBody.querySelectorAll(".attendance-status:not(:disabled)")
+    );
+
+    if (!unmarked.length) {
+        showMessage(
+            document.getElementById("attendanceMessage"),
+            "There are no unmarked students.",
+            "error"
+        );
+        return;
+    }
+
+    if (!confirm(`Save attendance for ${unmarked.length} student(s)?`)) {
+        return;
+    }
+
+    savingAttendance = true;
+    const saveButton = document.getElementById("saveAttendanceButton");
+    saveButton.disabled = true;
+
+    try {
+        for (const select of unmarked) {
+            const studentId = Number(select.dataset.studentId);
+
+            await apiRequest("/attendance/mark", {
+                method: "POST",
+                body: JSON.stringify({
+                    session_id: sessionId,
+                    student_id: studentId,
+                    status: select.value
+                })
+            });
+        }
+
+        showMessage(
+            document.getElementById("attendanceMessage"),
+            "Attendance saved successfully.",
+            "success"
+        );
+
+        await selectSession(sessionId);
+        await loadSummaryAndRecords();
+    } catch (error) {
+        showMessage(
+            document.getElementById("attendanceMessage"),
+            error.message +
+            " Some records may already have been saved. Refresh and check before retrying.",
+            "error"
+        );
+    } finally {
+        savingAttendance = false;
+        saveButton.disabled = false;
+    }
+}
+
+async function loadSummaryAndRecords() {
+    const subjectId = getSubjectId();
+
+    if (!subjectId) {
+        summaryBody.innerHTML =
+            '<tr><td colspan="6">Select a subject first.</td></tr>';
+        recordsBody.innerHTML =
+            '<tr><td colspan="5">Select a subject first.</td></tr>';
+        return;
+    }
+
+    const [summaryData, recordsData] = await Promise.all([
+        apiRequest(`/attendance/subject/${encodeURIComponent(subjectId)}/summary`),
+        apiRequest(`/attendance/subject/${encodeURIComponent(subjectId)}`)
+    ]);
+
+    renderSummary(summaryData);
+
+    const records = Array.isArray(recordsData.records)
+        ? recordsData.records
+        : Array.isArray(recordsData.attendance)
+            ? recordsData.attendance
+            : Array.isArray(recordsData)
+                ? recordsData
+                : [];
+
+    renderRecords(records);
+}
+
+function renderSummary(data) {
+    latestSummaryData = data;
+    summaryBody.replaceChildren();
+
+    const students = Array.isArray(data.students) ? data.students : [];
+
+    if (!students.length) {
+        summaryBody.innerHTML =
+            '<tr><td colspan="6">No enrolled students or attendance summary available.</td></tr>';
+        return;
+    }
+
+    students.forEach(student => {
+        const percentage = Number(student.attendance_percentage) || 0;
+        const attended = Number(student.classes_attended) || 0;
+        const conducted = Number(student.classes_conducted) || 0;
+        const risk = getRisk(percentage, conducted);
+
+        const row = document.createElement("tr");
+        const values = [
+            student.roll_no || "—",
+            student.student_name || student.full_name || "Student",
+            attended,
+            conducted,
+            conducted ? `${percentage.toFixed(2)}%` : "—"
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const riskCell = document.createElement("td");
+        const riskText = document.createElement("span");
+        riskText.className = risk.css;
+        riskText.textContent = risk.label;
+        riskCell.appendChild(riskText);
+        row.appendChild(riskCell);
+
+        summaryBody.appendChild(row);
+    });
+}
+
+function renderRecords(records) {
+    recordsBody.replaceChildren();
+
+    if (!records.length) {
+        recordsBody.innerHTML =
+            '<tr><td colspan="5">No attendance records found.</td></tr>';
+        return;
+    }
+
+    records.forEach(record => {
+        const row = document.createElement("tr");
+
+        const values = [
+            record.attendance_date || record.session_date || "—",
+            record.roll_no || "—",
+            record.student_name || record.full_name || "—",
+            record.status || "—",
+            record.method || "—"
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        recordsBody.appendChild(row);
+    });
+}
+
+
+function downloadAttendancePdf() {
+    const message = document.getElementById("pdfMessage");
+    const subjectId = getSubjectId();
+    if (!subjectId || !latestSummaryData) {
+        showMessage(message, "Select a subject and load its attendance data first.", "error");
+        return;
+    }
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        showMessage(message, "PDF library unavailable. Check your internet connection.", "error");
+        return;
+    }
+
+    const students = Array.isArray(latestSummaryData.students) ? latestSummaryData.students : [];
+    if (!students.length) {
+        showMessage(message, "No attendance summary is available to export.", "error");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const subjectName = subjectSelect.options[subjectSelect.selectedIndex]?.text || "Subject";
+    const subjectCode = latestSummaryData.subject_code || "";
+    const collegeName = students[0].college_name || "Not Provided";
+    const department = students[0].department || "Not Provided";
+    const semester = students[0].semester || "Not Provided";
+    doc.setFontSize(18);
+    doc.text("AttendAI - Attendance Report", 14, 16);
+    doc.setFontSize(10);
+    doc.text(`College: ${collegeName}`, 14, 24);
+    doc.text(`Department: ${department}`, 14, 30);
+    doc.text(`Semester: ${semester}`, 14, 36);
+    doc.text(`Subject: ${subjectCode} - ${subjectName}`, 14, 42);
+    doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 48);
+
+    const rows = students.map(student => {
+        const attended = Number(student.classes_attended) || 0;
+        const conducted = Number(student.classes_conducted) || 0;
+        const percentage = Number(student.attendance_percentage) || 0;
+        return [
+            String(student.roll_no || "—"),
+            String(student.student_name || student.full_name || "Student"),
+            String(attended),
+            String(conducted),
+            conducted ? `${percentage.toFixed(2)}%` : "—",
+            getRisk(percentage, conducted).label
+        ];
+    });
+
+    doc.autoTable({
+        startY: 54,
+        head: [["Roll Number", "Student Name", "Attended", "Conducted", "Attendance", "Risk Status"]],
+        body: rows,
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [31, 41, 55] }
+    });
+
+    const safeName = subjectName.replace(/[^a-z0-9-_]+/gi, "_");
+    doc.save(`AttendAI_${safeName}_Attendance_Report.pdf`);
+    showMessage(message, "Attendance PDF downloaded successfully.", "success");
+}
+
+async function refreshPage() {
+    showMessage(pageMessage, "Loading attendance data...");
+
+    try {
+        await loadSessions();
+        await loadSummaryAndRecords();
+
+        showMessage(pageMessage, "Attendance data refreshed.", "success");
+    } catch (error) {
+        showMessage(pageMessage, error.message, "error");
+    }
+}
+
+subjectSelect.addEventListener("change", async () => {
+    resetAttendance();
+    showMessage(pageMessage, "");
+
+    try {
+        await loadSessions();
+        await loadSummaryAndRecords();
+    } catch (error) {
+        showMessage(pageMessage, error.message, "error");
+    }
+});
+
+document.getElementById("sessionForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const subjectId = getSubjectId();
+    const sessionDate = document.getElementById("sessionDate").value;
+    const topic = document.getElementById("sessionTopic").value.trim();
+
+    if (!subjectId) {
+        showMessage(sessionMessage, "Please select a subject first.", "error");
+        return;
+    }
+
+    try {
+        await apiRequest("/sessions", {
+            method: "POST",
+            body: JSON.stringify({
+                subject_id: subjectId,
+                session_date: sessionDate,
+                topic
+            })
+        });
+
+        showMessage(sessionMessage, "Class session created successfully.", "success");
+
+        document.getElementById("sessionTopic").value = "";
+
+        await loadSessions();
+    } catch (error) {
+        showMessage(sessionMessage, error.message, "error");
+    }
+});
+
+document.getElementById("saveAttendanceButton")
+    .addEventListener("click", saveAttendance);
+
+document.getElementById("refreshButton")
+    .addEventListener("click", refreshPage);
+
+document.getElementById("downloadPdfButton")
+    .addEventListener("click", downloadAttendancePdf);
+
+document.getElementById("attendanceSearch").addEventListener("input", event => {
+    const query = event.target.value.trim().toLowerCase();
+
+    attendanceBody.querySelectorAll("tr[data-student-id]").forEach(row => {
+        row.hidden = !row.dataset.search.includes(query);
+    });
+});
+
+async function initializePage() {
+    if (!token) {
+        showMessage(
+            pageMessage,
+            "You are not logged in. Please log in and reopen this page.",
+            "error"
+        );
+        return;
+    }
+
+    try {
+        await loadSubjects();
+
+        if (subjectSelect.options.length > 1) {
+            await loadSessions();
+            await loadSummaryAndRecords();
+        }
+    } catch (error) {
+        showMessage(pageMessage, error.message, "error");
+    }
+}
+
+initializePage();
+
+document.getElementById("logoutButton")?.addEventListener("click", () => {
+    sessionStorage.clear();
+    window.location.replace("index.html");
+});
+</script>
+
+</body>
+</html>

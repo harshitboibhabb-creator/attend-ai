@@ -1,0 +1,380 @@
+﻿Total paragraphs in original doc: 495
+[0] Attend AI
+[5] A Project Report Submitted
+[6] in Partial Fulfillment of the Requirement
+[7] for the FYUP in COMPUTER SCIENCE
+[10] By
+[11] Harshit Boibhab Baruah
+[12] 24111216
+[13] center32004000
+[25] Department of Computer Science
+[26] St. Anthony’s College
+[27] Shillong
+[28] November 2026
+[30] Department of Computer Science
+[31] St. Anthony’s College, Shillong
+[33] Affiliated to
+[34] North Eastern Hill University, Shillong
+[39] CERTIFICATE
+[41] This is to certify that the Project work titled Attend AI is a Bonafide work done by Harshit Boibhab Baruah, 24111216, under my guidance during the academic year 2025-26.
+[47] Dr. Probidita Roychoudhury       Guide name
+[48] Head, Department of Computer Science          Designation
+[49] Internal Guide
+[53] Project seminar was held on _19th November,2026__at St. Anthony’s College, Shillong
+[58] Date:XX/XX/XXXXExternal Examiner
+[63] ACKNOWLEDGEMENT
+[64] I would like to express my sincere gratitude to everyone who supported and guided me throughout the development of this project, titled "AttendAI – Attendance Risk Predictor & Anti-Proxy Management System."
+[65] First and foremost, I would like to thank the Principal of St. Anthony's College for providing the necessary facilities and academic environment to undertake this project.
+[66] I am deeply grateful to my project guide and the faculty members of the Department of Computer Science for their valuable guidance, encouragement, and suggestions throughout the development process.
+[67] I would also like to acknowledge the contribution of my classmates, friends, and everyone who provided assistance and feedback during the implementation and testing of the system.
+[68] Finally, I would like to thank my family for their constant encouragement and support.
+[69] This project has provided me with valuable practical experience in database management, web development, cybersecurity, and machine learning. I am thankful to everyone who contributed directly or indirectly to its successful completion.
+[89] TABLE OF CONTENTS
+[90] Sl. No.
+[91] Contents
+[92] Page No.
+[93] 1
+[94] Introduction: About the Project
+[95] 5
+[96] 2
+[97] Synopsis
+[98] 6
+[99] 3
+[100] System Study
+[101] 7
+[102] 3.1
+[103] Existing System
+[104] 7
+[105] 3.2
+[106] Proposed System
+[107] 8
+[108] 4
+[109] User Requirements
+[110] 8
+[111] 4.1
+[112] Hardware Requirements
+[113] 8
+[114] 4.2
+[115] Software Requirements
+[116] 8
+[117] 5
+[118] System Flow Chart
+[119] 9-10
+[120] 6
+[121] Data Flow Diagrams (DFDs)
+[122] 11-12
+[123] 7
+[124] Module Design
+[125] 12
+[126] 8
+[127] Menu Design
+[128] 13
+[129] 9
+[130] Source Code
+[131] 21
+[132] 10
+[133] Input and output
+[134] 22
+[135] 11
+[136] Future Enhancements
+[137] 25
+[138] 12
+[139] Conclusion
+[140] 27
+[141] 13
+[142] Bibliography
+[143] 28
+[148] 1. INTRODUCTION: ABOUT THE PROJECT
+[149] Attendance management is an essential part of educational institutions. It helps teachers and administrators monitor student participation, maintain academic records, and ensure that students meet the minimum attendance requirements.
+[150] Traditional attendance systems generally rely on manual registers or basic digital applications. Although these methods serve their purpose, they often involve time-consuming processes, manual errors, and limited security. In some cases, students may also attempt proxy attendance, where someone marks attendance on behalf of another student.
+[151] To address these problems, AttendAI – Attendance Risk Predictor & Anti-Proxy Management System is developed as a smart, web-based attendance management solution.
+[152] AttendAI combines attendance automation, dynamic QR code verification, secure authentication, database management, and machine learning-based attendance risk prediction.
+[153] The system uses dynamically generated QR codes for attendance marking. These QR codes automatically change at regular intervals, making it more difficult for students to share screenshots or reuse old codes. Each QR token is digitally secured using HMAC-SHA256 and has a limited validity period.
+[154] Another important feature of AttendAI is its attendance risk prediction system. It analyses student attendance records and categorises students into different risk levels based on their attendance percentage.
+[155] The system also provides a What-if Analysis feature, which helps students understand how many consecutive upcoming classes they need to attend to reach the minimum attendance requirement.
+[156] Main Objectives
+[157] To automate the attendance management process.
+[158] To reduce proxy attendance through dynamic QR code verification.
+[159] To maintain accurate and centralised attendance records.
+[160] To provide separate access for teachers and students.
+[161] To predict attendance risks using machine learning.
+[162] To help students monitor their attendance performance.
+[163] To provide a What-if Analysis for attendance recovery.
+[164] To improve the efficiency, reliability, and security of attendance management.
+[170] 2. SYNOPSIS
+[171] Project Title: AttendAI – Attendance Risk Predictor & Anti-Proxy Management System
+[172] Project Domain: Web Development, Machine Learning, Database Management Systems, and Cybersecurity.
+[173] Project Type: Web-Based Application.
+[174] Overview
+[175] AttendAI is a web-based attendance management system designed to simplify attendance tracking and improve the reliability of attendance records in educational institutions.
+[176] The application provides a platform where teachers can manage subjects, conduct attendance sessions, and monitor student attendance. Students can log in to view their attendance records, scan QR codes, and monitor their attendance status.
+[177] The system uses dynamic QR code technology to minimise proxy attendance. A QR code is generated for a particular attendance session and automatically refreshes every five seconds. The QR token is secured using HMAC-SHA256 and expires after ten seconds.
+[178] The application also includes a machine learning-based attendance risk prediction module. It analyses attendance data and identifies students who may fall below the required attendance percentage.
+[179] Key Features
+[180] Secure login and authentication.
+[181] Teacher and student dashboards.
+[182] Dynamic QR code attendance.
+[183] QR token verification using HMAC-SHA256.
+[184] Time-limited QR sessions.
+[185] Prevention of duplicate attendance records.
+[186] Subject and student management.
+[187] Attendance history and percentage calculation.
+[188] Machine learning-based attendance risk prediction.
+[189] What-if attendance recovery analysis.
+[190] Attendance report generation.
+[191] Technology Used
+[192] The project is developed using Node.js and Express.js for backend development, HTML, CSS, and JavaScript for the frontend, and SQLite for database management.
+[193] Machine learning functionality is incorporated through an attendance risk prediction model based on the Random Forest algorithm.
+[195] 3. SYSTEM STUDY
+[196] System study involves analysing the existing attendance management methods and identifying their limitations. It also helps determine how the proposed system can improve the overall process.
+[197] 3.1 EXISTING SYSTEM
+[198] In many educational institutions, attendance is maintained using manual registers or basic digital attendance applications.
+[199] In a manual system, teachers call out student names and mark their attendance in a register. The attendance percentage is then calculated manually or transferred to a spreadsheet.
+[200] Some institutions use basic QR-based or biometric attendance systems. However, these systems may have limitations depending on their implementation.
+[201] Disadvantages of the Existing System
+[202] Manual attendance consumes valuable classroom time.
+[203] Human errors may occur during attendance recording.
+[204] Proxy attendance can be difficult to detect.
+[205] Maintaining physical registers requires additional effort.
+[206] Attendance calculations may be time-consuming.
+[207] Students may not receive timely information about their attendance status.
+[208] Basic systems generally lack predictive analysis.
+[209] Generating attendance reports may require manual work.
+[210] 3.2 PROPOSED SYSTEM
+[211] The proposed system, AttendAI, provides a centralised and intelligent platform for attendance management.
+[212] It uses dynamic QR code technology to allow students to mark their attendance through their smartphones. The QR code automatically refreshes every five seconds, and each generated token has a ten-second validity period.
+[213] The system verifies the QR token using HMAC-SHA256 before recording attendance. This helps prevent the reuse of expired or modified tokens.
+[214] AttendAI also uses machine learning to analyse attendance records and identify students who may be at risk of falling below the required attendance percentage.
+[215] Advantages of the Proposed System
+[216] Faster attendance marking.
+[217] Reduced manual work for teachers.
+[218] Improved protection against QR screenshot reuse.
+[219] Secure authentication using JWT.
+[220] Centralised SQLite database.
+[221] Automatic attendance percentage calculation.
+[222] Machine learning-based risk identification.
+[223] Student access to attendance history.
+[224] What-if Analysis for attendance recovery.
+[225] Easy generation of attendance reports.
+[227] 4. USER REQUIREMENTS
+[228] User requirements describe the hardware and software needed to operate the AttendAI application.
+[229] 4.1 HARDWARE REQUIREMENTS
+[230] The following hardware is recommended for running the application.
+[231] Component
+[232] Minimum Requirement
+[233] Processor
+[234] Intel Core i3 or equivalent
+[235] RAM
+[236] 4 GB
+[237] Storage
+[238] 500 MB free space or more
+[239] Display
+[240] 1366 × 768 resolution
+[241] Smartphone
+[242] Android or iOS device with camera
+[243] Internet
+[244] Stable internet connection
+[245] Camera
+[246] Required for QR code scanning
+[247] A smartphone camera is required for students to scan the QR code generated by the teacher.
+[248] 4.2 SOFTWARE REQUIREMENTS
+[249] Software
+[250] Purpose
+[251] Windows 10/11
+[252] Operating System
+[253] Visual Studio Code
+[254] Code Editor
+[255] Node.js
+[256] Backend Runtime Environment
+[257] Express.js
+[258] Backend Web Framework
+[259] HTML5
+[260] Webpage Structure
+[261] CSS3
+[262] Styling and Layout
+[263] JavaScript
+[264] Frontend Functionality
+[265] SQLite
+[266] Database Management
+[267] JWT
+[268] User Authentication
+[269] bcrypt
+[270] Password Hashing
+[271] QRCode Library
+[272] QR Code Generation
+[273] HMAC-SHA256
+[274] QR Token Verification
+[275] Random Forest
+[276] Attendance Risk Prediction
+[277] Web Browser
+[278] Application Access
+[280] 5. SYSTEM FLOW CHART
+[281] The system flow chart describes the overall working process of AttendAI.
+[282] System Flow
+[283] The user opens the AttendAI application.
+[284] The user enters their login credentials.
+[285] The system verifies the credentials.
+[286] If authentication fails, an error message is displayed.
+[287] If authentication succeeds, the system identifies the user's role.
+[288] The teacher is directed to the teacher dashboard.
+[289] The student is directed to the student dashboard.
+[290] The teacher creates an attendance session.
+[291] The system generates a dynamic QR code.
+[292] The student scans the QR code using a smartphone.
+[293] The backend verifies the QR token and its expiry.
+[294] If valid, attendance is recorded in the database.
+[295] If invalid or expired, the attendance request is rejected.
+[296] The system updates attendance records and percentages.
+[297] The machine learning module analyses attendance data.
+[298] The result is displayed through the appropriate dashboard.
+[299] Flow Chart Representation
+[300] center00
+[302] 6. DATA FLOW DIAGRAMS (DFDs)
+[303] A Data Flow Diagram represents the movement of information between users, processes, and the database.
+[304] 6.1 LEVEL 0 DFD – CONTEXT DIAGRAM
+[305] The Level 0 DFD represents AttendAI as a single process interacting with external entities.
+[310] 6.2 LEVEL 1 DFD
+[311] The Level 1 DFD divides AttendAI into smaller processes.
+[312] Processes
+[315] 7. MODULE DESIGN
+[316] AttendAI is divided into different modules. Each module performs a specific function and contributes to the overall operation of the application
+[317] 74676095250
+[319] .
+[331] 8. MENU DESIGN
+[332] The menu design provides a structured interface through which users can access the different features of AttendAI.
+[333] 6351905
+[353] 9. SOURCE CODE
+[354] AttendAI is developed using a modular programming approach. The source code is organised into separate frontend, backend, database, and machine learning components.
+[355] 9.1 Project Structure
+[356] AttendAI/
+[357] │
+[358] ├── frontend/
+[359] │   ├── index.html
+[360] │   ├── login.html
+[361] │   ├── teacher-dashboard.html
+[362] │   ├── student-dashboard.html
+[363] │   ├── attendance.html
+[364] │   ├── qr-scanner.html
+[365] │   ├── risk-prediction.html
+[366] │   └── assets/
+[367] │
+[368] ├── node_backend/
+[369] │   ├── server.js
+[370] │   ├── database/
+[371] │   │   ├── database.js
+[372] │   │   └── initDatabase.js
+[373] │   │
+[374] │   ├── routes/
+[375] │   │   ├── authRoutes.js
+[376] │   │   ├── attendanceRoutes.js
+[377] │   │   └── subjectRoutes.js
+[378] │   │
+[379] │   ├── middleware/
+[380] │   └── package.json
+[381] │
+[382] └── ml_model/
+[383] └── attendance risk prediction
+[386] 10. INPUT AND OUTPUT
+[387] This section describes the information entered into the system and the results generated by AttendAI.
+[388] 10.1 INPUT
+[389] The application accepts the following inputs:
+[390] 1. Login Input
+[391] Username or email.
+[392] Password.
+[393] 2. Student Information
+[394] Student name.
+[395] Email address.
+[396] College name.
+[397] Department.
+[398] Semester.
+[399] 3. Subject Information
+[400] Subject name.
+[401] Subject code.
+[402] Subject details.
+[403] 4. Attendance Input
+[404] Student ID.
+[405] Subject ID.
+[406] Attendance session.
+[407] QR token.
+[408] 5. QR Code Input
+[409] QR code scanned through the student's smartphone camera.
+[410] 10.2 OUTPUT
+[411] The system generates the following outputs:
+[412] Successful or unsuccessful login message.
+[413] Teacher and student dashboards.
+[414] Attendance status.
+[415] Student attendance percentage.
+[416] Subject-wise attendance records.
+[417] Attendance history.
+[418] QR code verification result.
+[419] Attendance risk prediction.
+[420] What-if Analysis result.
+[421] Attendance reports in PDF format.
+[422] 10.3 SAMPLE OUTPUTS
+[423] Example 1: Attendance Record
+[424] Student Name
+[425] Total Classes
+[426] Present
+[427] Attendance
+[428] Student A
+[429] 40
+[430] 35
+[431] 87.5%
+[432] Student B
+[433] 40
+[434] 30
+[435] 75%
+[436] Student C
+[437] 40
+[438] 25
+[439] 62.5%
+[440] Example 2: Risk Prediction
+[441] Student
+[442] Attendance
+[443] Risk Status
+[444] Student A
+[445] 87.5%
+[446] SAFE
+[447] Student B
+[448] 75%
+[449] MODERATE RISK
+[450] Student C
+[451] 62.5%
+[452] HIGH RISK
+[453] Example 3: QR Attendance
+[454] When a student scans a valid QR code, the system verifies the token and records the attendance.
+[455] If the QR code has expired or is invalid, the system rejects the request and displays an appropriate message.
+[457] 11. FUTURE ENHANCEMENTS
+[458] Although AttendAI provides several useful features, the system can be improved further in the future.
+[459] The following enhancements can be considered:
+[460] Admin Dashboard: Introduce an administrator dashboard for managing students, teachers, subjects, and enrolments.
+[461] Email and Notification System: Send automatic notifications to students when their attendance becomes low.
+[462] Advanced Anti-Proxy Security: Introduce additional verification methods to further reduce attendance fraud.
+[463] Mobile Application: Develop dedicated Android and iOS applications.
+[464] Advanced Machine Learning: Improve prediction accuracy by training and evaluating the model using larger, real-world attendance datasets.
+[465] Attendance Analytics: Provide graphical reports and detailed attendance statistics.
+[466] Cloud Database Integration: Introduce cloud-based database hosting for better accessibility and scalability.
+[467] Bulk Student Enrolment: Allow administrators to enrol multiple students into subjects simultaneously.
+[468] Automated Attendance Alerts: Notify teachers and students when attendance falls below the required threshold.
+[469] Improved Reporting: Introduce more detailed PDF and Excel reports.
+[471] 12. CONCLUSION
+[472] AttendAI – Attendance Risk Predictor & Anti-Proxy Management System is designed to improve the way attendance is managed in educational institutions.
+[473] The project combines web development, database management, cybersecurity, and machine learning to provide a more efficient approach to attendance tracking.
+[474] The dynamic QR code mechanism helps reduce proxy attendance by using frequently changing QR codes, HMAC-SHA256 verification, and limited token validity. The centralised database helps maintain organised attendance records, while the machine learning module identifies students who may be at risk of falling below the required attendance percentage.
+[475] The What-if Analysis feature further assists students by showing how they can improve their attendance through upcoming classes.
+[476] Overall, AttendAI demonstrates how modern technologies can be integrated to solve practical problems in educational institutions. The project also provides opportunities for further development through improved security, advanced analytics, and administrative features.
+[478] 13. BIBLIOGRAPHY
+[479] 13.1 BOOKS
+[480] E. Balagurusamy, Programming with Java, McGraw Hill Education, India.
+[481] Ramez Elmasri and Shamkant B. Navathe, Fundamentals of Database Systems, Pearson Education.
+[482] Ian Sommerville, Software Engineering, Pearson Education.
+[483] Andrew S. Tanenbaum and Herbert Bos, Modern Operating Systems, Pearson Education.
+[484] Aurélien Géron, Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow, O'Reilly Media.
+[485] 13.2 WEBSITES AND ONLINE DOCUMENTATION
+[486] Node.js Documentation – Official documentation for the Node.js runtime environment.
+[487] Express.js Documentation – Documentation for backend web application development.
+[488] SQLite Documentation – Official documentation for SQLite database management.
+[489] MDN Web Docs – References for HTML, CSS, and JavaScript.
+[490] JSON Web Token (JWT) Documentation – Reference for token-based authentication.
+[491] OpenJS Foundation – Information and resources related to JavaScript technologies.
+[492] Scikit-learn Documentation – Reference for machine learning algorithms and Random Forest classification.

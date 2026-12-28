@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AttendAI | Join Classroom</title>
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --panel: #121821;
+            --border: #26313e;
+            --text: #f3f6fa;
+            --muted: #8995a5;
+            --green: #8be28b;
+            --red: #ff7777;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px 16px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, Arial, sans-serif;
+        }
+        .card {
+            width: 100%;
+            max-width: 440px;
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--panel);
+            text-align: center;
+        }
+        .logo {
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 14px;
+            border-radius: 14px;
+            background: var(--green);
+            color: #102014;
+            font-size: 26px;
+            font-weight: 800;
+        }
+        h1 { font-size: 22px; margin-bottom: 8px; }
+        p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+        .subject-box {
+            margin: 20px 0;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #0d131b;
+        }
+        .subject-box strong { display: block; font-size: 16px; color: var(--green); margin-bottom: 4px; }
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            background: var(--green);
+            color: #102014;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-secondary {
+            display: inline-block;
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #18212c;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .message {
+            display: none;
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+        .message.success { display: block; color: var(--green); background: #14271b; border: 1px solid #315b3b; }
+        .message.error { display: block; color: var(--red); background: #2a1719; border: 1px solid #603033; }
+        .message.info { display: block; color: #b8c9ff; background: #172039; border: 1px solid #2c3f72; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="logo">A</div>
+        <h1>Join Classroom</h1>
+        <p id="subtitle">Enroll in your teacher's classroom using this invite link.</p>
+
+        <div class="subject-box" id="subjectBox">
+            <strong id="subjectTitle">Loading classroom details...</strong>
+            <span id="subjectCode" style="font-size:12px;color:var(--muted);">Please wait</span>
+        </div>
+
+        <button class="btn" id="joinBtn" disabled>Join Classroom</button>
+        <a class="btn-secondary" href="dashboard.html">Go to Dashboard</a>
+
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+    </main>
+
+    <script>
+        const API_BASE_URL = "/api";
+        const params = new URLSearchParams(window.location.search);
+        const inviteToken = params.get("token") || "";
+        const authToken = sessionStorage.getItem("attendai_token");
+        const role = (sessionStorage.getItem("attendai_role") || "").toUpperCase();
+
+        const subjectTitle = document.getElementById("subjectTitle");
+        const subjectCode = document.getElementById("subjectCode");
+        const joinBtn = document.getElementById("joinBtn");
+        const messageBox = document.getElementById("message");
+
+        function showMessage(text, type) {
+            messageBox.textContent = text;
+            messageBox.className = "message " + type;
+        }
+
+        function decodePayload(jwtToken) {
+            try {
+                const parts = jwtToken.split(".");
+                if (parts.length !== 3) return null;
+                let b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+                while (b64.length % 4) b64 += "=";
+                return JSON.parse(atob(b64));
+            } catch (_) {
+                return null;
+            }
+        }
+
+        if (!inviteToken) {
+            subjectTitle.textContent = "Missing invite link";
+            subjectCode.textContent = "Ask your teacher for a valid link.";
+            showMessage("No invite token found in the URL.", "error");
+        } else {
+            const payload = decodePayload(inviteToken);
+            if (!payload || payload.type !== "class_invite") {
+                subjectTitle.textContent = "Invalid invite link";
+                subjectCode.textContent = "Please check the URL.";
+                showMessage("This classroom invite link is malformed.", "error");
+            } else {
+                subjectTitle.textContent = payload.subject_name || "Classroom";
+                subjectCode.textContent = payload.subject_code ? `Course Code: ${payload.subject_code}` : "AttendAI Classroom";
+
+                if (!authToken) {
+                    sessionStorage.setItem("pending_class_invite", inviteToken);
+                    showMessage("Please sign in with your student account to join this classroom.", "info");
+                    joinBtn.textContent = "Sign in to Join →";
+                    joinBtn.disabled = false;
+                    joinBtn.onclick = () => {
+                        window.location.href = "index.html";
+                    };
+                } else if (role !== "STUDENT") {
+                    showMessage("Only student accounts can enroll via an invite link.", "error");
+                } else {
+                    joinBtn.disabled = false;
+                    joinBtn.onclick = async () => {
+                        joinBtn.disabled = true;
+                        joinBtn.textContent = "Enrolling...";
+                        try {
+                            const res = await fetch(API_BASE_URL + "/enrollments/join", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "Authorization": "Bearer " + authToken
+                                },
+                                body: JSON.stringify({ token: inviteToken })
+                            });
+                            const data = await res.json();
+                            if (!res.ok) {
+                                if (res.status === 409) {
+                                    showMessage(data.message || "Already enrolled in this classroom.", "info");
+                                    joinBtn.textContent = "Already Enrolled";
+                                    return;
+                                }
+                                throw new Error(data.message || "Unable to join classroom.");
+                            }
+                            sessionStorage.removeItem("pending_class_invite");
+                            showMessage(data.message || "Enrolled successfully!", "success");
+                            joinBtn.textContent = "✓ Enrolled";
+                        } catch (err) {
+                            showMessage(err.message || "Failed to join classroom.", "error");
+                            joinBtn.disabled = false;
+                            joinBtn.textContent = "Join Classroom";
+                        }
+                    };
+                }
+            }
+        }
+    </script>
+</body>
+</html>

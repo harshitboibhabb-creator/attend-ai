@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: attendai-backend
+    runtime: node
+    rootDir: node_backend
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 5000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+
+  - type: web
+    name: attendai-frontend
+    runtime: node
+    buildCommand: npm install
+    startCommand: node frontend-server.js
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: BACKEND_URL
+        sync: false

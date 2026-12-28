@@ -1,0 +1,324 @@
+﻿SQLite format 3
+.??????
+???Itableml_predictionsml_predictions
+CREATE TABLE ml_predictions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        subject_id INTEGER NOT NULL,
+        attendance_percentage REAL NOT NULL,
+        risk_level TEXT NOT NULL
+            CHECK(risk_level IN ('SAFE', 'MODERATE RISK', 'HIGH RISK')),
+        predicted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (student_id) REFERENCES students(id),
+        FOREIGN KEY (subject_id) REFERENCES subjects(id)
+    )???
+???atableqr_scansqr_scans
+CREATE TABLE qr_scans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id INTEGER NOT NULL,
+        student_id INTEGER NOT NULL,
+        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(session_id, student_id),
+        FOREIGN KEY (session_id) REFERENCES qr_sessions(id),
+        FOREIGN KEY (student_id) REFERENCES students(id)
+    )/
+indexsqlite_autoindex_qr_scans_1qr_scans
+???+tableqr_sessionsqr_sessions
+CREATE TABLE qr_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject_id INTEGER NOT NULL,
+        teacher_id INTEGER NOT NULL,
+        secret_key TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (subject_id) REFERENCES subjects(id),
+        FOREIGN KEY (teacher_id) REFERENCES users(id)
+    )???9
+tableattendance_recordsattendance_records
+CREATE TABLE attendance_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        subject_id INTEGER NOT NULL,
+        attendance_date DATE NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('PRESENT', 'ABSENT')),
+        method TEXT NOT NULL CHECK(method IN ('QR', 'MANUAL')),
+        marked_by INTEGER NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (student_id) REFERENCES students(id),
+        FOREIGN KEY (subject_id) REFERENCES subjects(id),
+        FOREIGN KEY (marked_by) REFERENCES users(id),
+        UNIQUE(student_id, subject_id, attendance_date)
+    )C
+indexsqlite_autoindex_attendance_records_1attendance_records
+???stableenrollmentsenrollments
+CREATE TABLE enrollments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        subject_id INTEGER NOT NULL,
+        UNIQUE(student_id, subject_id),
+        FOREIGN KEY (student_id) REFERENCES students(id),
+        FOREIGN KEY (subject_id) REFERENCES subjects(id)
+    )5
+indexsqlite_autoindex_enrollments_1enrollments
+???wtablesubjectssubjects
+CREATE TABLE subjects (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject_code TEXT NOT NULL UNIQUE,
+        subject_name TEXT NOT NULL,
+        teacher_id INTEGER NOT NULL,
+        FOREIGN KEY (teacher_id) REFERENCES users(id)
+    )/
+indexsqlite_autoindex_subjects_1subjects
+???mtablestudentsstudents
+CREATE TABLE students (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL UNIQUE,
+        roll_no TEXT NOT NULL UNIQUE,
+        department TEXT NOT NULL,
+        semester INTEGER NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id)
+            ON DELETE CASCADE
+    )/
+indexsqlite_autoindex_students_2students
+indexsqlite_autoindex_students_1students
+Ytablesqlite_sequencesqlite_sequence
+CREATE TABLE sqlite_sequence(name,seq)???h
+???/tableusersusers
+CREATE TABLE users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        full_name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        role TEXT NOT NULL CHECK(role IN ('TEACHER', 'STUDENT')),
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    ))
+indexsqlite_autoindex_users_2users
+indexsqlite_autoindex_users_1users
+3U24CS4089$2b$10$lP6uFURtmSLwqQE5Wes7Ye/pfA3364j.CyL5omeFlMv/wkABWd5ZKHarshit Boibhab Baruahharshitboibhabbaruah4119@gmail.comSTUDENT2026-11-05 06:08:38???
+3student01$2b$10$X534TbBEO2XcRliOseqqPOr7wolkrI1GC045tjzAPPlL9i5R7jZL.Test Studentstudent01@example.comSTUDENT2026-10-17 17:51:02???
+3teacher01$2b$10$o0TunVe4DlyiEjBomSAzIufT4mCkKPirNueyZDRJhfxRceiS5nV6aTest Teacherteacher01@example.comTEACHER2026-10-17 17:36:30
+U24CS4089
+student01
+teacher01
+harshitboibhabbaruah4119@gmail.com
+student01@example.com
+teacher01@example.com
+subjects
+attendance_records
+class_sessions
+ml_predictions
+enrollments
+student
+students
+U24CS4089Computer Science
+St. Anthony's college
+CS001Computer Science
+U24CS4089
+CS201data science
+CS501Machine Learning
+2026-10-20
+3dSAFE2026-10-20 08:25:28
+32000-02-05hSCHEDULED2026-11-05 10:35:326
+32000-02-05ygfsyuldSCHEDULED2026-11-05 10:35:254
+32026-11-05test20COMPLETED2026-11-05 10:27:585
+32026-11-05test 10COMPLETED2026-11-05 10:23:424
+32026-11-05test04COMPLETED2026-11-05 08:22:554
+32026-11-05test03COMPLETED2026-11-05 06:54:034
+32026-11-05test01COMPLETED2026-11-05 04:19:502
+32026-11-05testCOMPLETED2026-11-05 04:03:041
+32026-11-04refCOMPLETED2026-11-04 09:17:302
+32026-11-04tyuuCOMPLETED2026-11-04 09:16:153
+2026-11-04abcdCOMPLETED2026-11-04 09:15:524
+2026-11-04derdfCOMPLETED2026-11-04 09:15:192
+32026-10-28gghgCOMPLETED2026-10-28 17:57:196
+2026-10-28hjflgjcCOMPLETED2026-10-28 17:55:33I
+32026-10-21QR Attendance Security TestCOMPLETED2026-10-20 08:44:22N
+32026-10-20Introduction to Machine LearningCOMPLETED2026-10-20 08:03:52
+???Itablem
+???Itableml_predictionsml_predictions
+CREATE TABLE ml_predictions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        subject_id INTEGER NOT NULL,
+        attendance_percentage REAL NOT NULL,
+        risk_level TEXT NOT NULL
+            CHECK(risk_level IN ('SAFE', 'MODERATE RISK', 'HIGH RISK')),
+        predicted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (student_id) REFERENCES students(id),
+        FOREIGN KEY (subject_id) REFERENCES subjects(id)
+    )???
+???atableqr_scansqr_scans
+CREATE TABLE qr_scans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id INTEGER NOT NULL,
+        student_id INTEGER NOT NULL,
+        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(session_id, student_id),
+        FOREIGN KEY (session_id) REFERENCES qr_sessions(id),
+        FOREIGN KEY (student_id) REFERENCES students(id)
+indexsqlite_autoindex_qr_scans_1qr_scans
+???+tableqr_sessionsqr_sessions
+CREATE TABLE qr_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject_id INTEGER NOT NULL,
+        teacher_id INTEGER NOT NULL,
+        secret_key TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (subject_id) REFERENCES subjects(id),
+        FOREIGN KEY (teacher_id) REFERENCES users(id)
+    )???9
+11???w
+tableattendance_recordsattendance_records
+CREATE TABLE attendance_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        subject_id INTEGER NOT NULL,
+        attendance_date DATE NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('PRESENT', 'ABSENT')),
+        method TEXT NOT NULL CHECK(method IN ('QR', 'MANUAL')???
+???Stablestudentsstudents
+CREATE TABLE students (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL UNIQUE,
+        roll_no TEXT NOT NULL UNIQUE,
+        department TEXT NOT NULL,
+        semester INTEGER NOT NULL, college_name TEXT NOT NULL DEFAULT 'Not Provided',
+        FOREIGN KEY (user_id) REFERENCES users(id)
+            ON DELETE CASCADE
+    )???V
+???stableenrollmentsenrollments
+CREATE TABLE enrollments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        subject_id INTEGER NOT NULL,
+        UNIQUE(student_id, subject_id),
+        FOREIGN KEY (student_id) REFERENCES students(id),
+        FOREIGN KEY (subject_id) REFERENCES subjects(id)
+    )5
+indexsqlite_autoindex_enrollments_1enrollments
+???wtablesubjectssubjects
+CREATE TABLE subjects (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject_code TEXT NOT NULL UNIQUE,
+        subject_name TEXT NOT NULL,
+        teacher_id INTEGER NOT NULL,
+        FOREIGN KEY (teacher_id) REFERENCES users(id)
+    )/
+indexsqlite_autoindex_subjects_1subjects
+???mtablestudentsstudents
+CREATE TABLE students (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL UNIQUE,
+        roll_no TEXT NOT NULL UNIQUE,
+        department TEXT NOT NULL,
+        semester INTEGER NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id)
+            ON DELETE CASCADE
+    )/
+indexsqlite_autoindex_students_2students
+indexsqlite_autoindex_students_1students
+Ytablesqlite_sequencesqlite_sequence
+CREATE TABLE sqlite_sequence(name,seq)???h
+???/tableusersusers
+CREATE TABLE users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        full_name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        role TEXT NOT NULL CHECK(role IN ('TEACHER', 'STUDENT')),
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    ))
+indexsqlite_autoindex_users_2users
+indexsqlite_autoindex_users_1users
+???/indexunique_student_session_attendanceattendance_records
+CREATE UNIQUE INDEX unique_student_session_attendance
+        ON attendance_records (student_id, session_id)
+        WHERE session_id IS NOT NULL???9
+tableattendance_recordsattendance_records
+CREATE TABLE "attendance_records" (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            subject_id INTEGER NOT NULL,
+            attendance_date DATE NOT NULL,
+            status TEXT NOT NULL
+                CHECK (status IN ('PRESENT', 'ABSENT')),
+            method TEXT NOT NULL
+                CHECK (method IN ('QR', 'MANUAL')),
+            marked_by INTEGER NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            session_id INTEGER,
+            FOREIGN KEY (student_id) REFERENCES students(id),
+            FOREIGN KEY (subject_id) REFERENCES subjects(id),
+            FOREIGN KEY (marked_by) REFERENCES users(id),
+            FOREIGN KEY (session_id) REFERENCES class_sessions(id)
+        )???^
+???wtableclass_sessionsclass_sessions
+CREATE TABLE class_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject_id INTEGER NOT NULL,
+        session_date TEXT NOT NULL,
+        topic TEXT,
+        status TEXT NOT NULL DEFAULT 'SCHEDULED'
+            CHECK (
+                status IN ('SCHEDULED', 'COMPLETED', 'CANCELLED')
+            ),
+        created_by INTEGER NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (subject_id)
+            REFERENCES subjects(id),
+        FOREIGN KEY (created_by)
+            REFERENCES users(id)
+    )???
+???Itableml_predictionsml_predictions
+CREATE TABLE ml_predictions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        subject_id INTEGER NOT NULL,
+        attendance_percentage REAL NOT NULL,
+        risk_level TEXT NOT NULL
+            CHECK(risk_level IN ('SAFE', 'MODERATE RISK', 'HIGH RISK')),
+        predicted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (student_id) REFERENCES students(id),
+        FOREIGN KEY (subject_id) REFERENCES subjects(id)
+    )/
+indexsqlite_autoindex_qr_scans_1qr_scans
+???atableqr_scansqr_scans
+CREATE TABLE qr_scans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id INTEGER NOT NULL,
+        student_id INTEGER NOT NULL,
+        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(session_id, student_id),
+        FOREIGN KEY (session_id) REFERENCES qr_sessions(id),
+        FOREIGN KEY (student_id) REFERENCES students(id)
+    )???2
+???+tableqr_sessionsqr_sessions
+CREATE TABLE qr_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject_id INTEGER NOT NULL,
+        teacher_id INTEGER NOT NULL,
+        secret_key TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (subject_id) REFERENCES subjects(id),
+        FOREIGN KEY (teacher_id) REFERENCES users(id)
+indexsqlite_autoindex_attendance_records_1attendance_records
+2026-11-05ABSENTMANUAL2026-11-05 10:28:47
+2026-11-05PRESENTQR
+2026-11-05 10:25:59
+2026-11-05PRESENTQR
+2026-11-05 08:24:33
+2026-11-05PRESENTMANUAL2026-11-05 06:54:33
+2026-11-05PRESENTQR
+2026-11-05 04:22:12
+2026-11-04ABSENTMANUAL2026-11-05 04:03:45
+2026-11-05ABSENTMANUAL2026-11-05 04:03:34
+2026-11-04PRESENTMANUAL2026-11-04 09:16:34
+2026-10-28ABSENTMANUAL2026-10-28 17:57:48
+2026-10-20PRESENTQR
+2026-10-20 08:57:30
+2026-10-20PRESENTMANUAL2026-10-20 08:13:054
+2026-10-20PRESENTMANUAL2026-10-20 07:45:34

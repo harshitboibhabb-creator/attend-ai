@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AttendAI | What-If Analysis</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #080c12;
+            --panel: #111722;
+            --panel-light: #182232;
+            --border: #222e40;
+            --border-light: #2c3c54;
+            --text: #f1f5fa;
+            --muted: #8493a8;
+            --green: #8be28b;
+            --green-dark: #143522;
+            --red: #ff7272;
+            --red-dark: #3a1a1f;
+            --yellow: #f8cb58;
+            --yellow-dark: #3d3115;
+            --blue: #58a6ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: var(--green);
+            color: #0b1710;
+            border-radius: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .brand-title span {
+            color: var(--green);
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 13px;
+            color: var(--muted);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            color: #fff;
+            border-color: var(--green);
+        }
+
+        /* Card Section */
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card p.subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        /* Form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #b5c4d6;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--panel-light);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 13.5px;
+            color: #fff;
+            font-family: inherit;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--green);
+        }
+
+        .btn-calc {
+            width: 100%;
+            padding: 12px;
+            background: var(--green);
+            color: #0b1710;
+            border: none;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-calc:hover {
+            background: #9ef09e;
+            box-shadow: 0 4px 14px rgba(139, 226, 139, 0.3);
+        }
+
+        .message {
+            margin-top: 14px;
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        .message.error {
+            color: var(--red);
+        }
+
+        /* Result Panel */
+        .result-panel {
+            display: none;
+            margin-top: 24px;
+            padding: 22px;
+            background: #141c29;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--green);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-item {
+            background: #101622;
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 10px;
+        }
+
+        .kpi-item span {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .kpi-item strong {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .highlight-box {
+            background: rgba(139, 226, 139, 0.08);
+            border: 1px solid rgba(139, 226, 139, 0.25);
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            line-height: 1.6;
+        }
+
+        .highlight-box.unreachable {
+            background: rgba(255, 114, 114, 0.08);
+            border-color: rgba(255, 114, 114, 0.25);
+            color: #ff9d9d;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header class="header">
+        <a href="dashboard.html" class="brand-link">
+            <div class="brand-icon">A</div>
+            <div class="brand-title">Attend<span>AI</span></div>
+        </a>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+            <button id="logoutBtn" style="padding:7px 12px;background:rgba(255,114,114,0.1);color:#ff8b8b;border:1px solid rgba(255,114,114,0.3);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">Sign out</button>
+        </div>
+    </header>
+
+    <!-- Main Card -->
+    <section class="card">
+        <h2 id="pageTitle">What-If Attendance Recovery</h2>
+        <p class="subtitle" id="pageSubtitle">
+            Estimate how many consecutive future classes must be attended to meet or exceed attendance criteria.
+        </p>
+
+        <form id="whatIfForm" class="form-grid">
+            <div class="form-group" id="studentGroup">
+                <label for="student">Student</label>
+                <select id="student">
+                    <option value="">Loading students...</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="subjectGroup">
+                <label for="subject">Course / Subject</label>
+                <select id="subject" required>
+                    <option value="">Loading subjects...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="target">Target Attendance (%)</label>
+                <input id="target" type="number" min="1" max="100" value="75" required>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn-calc" id="calcBtn">Calculate Recovery</button>
+            </div>
+        </form>
+
+        <p id="message" class="message"></p>
+
+        <!-- Result Box -->
+        <div id="result" class="result-panel">
+            <div class="result-header">Recovery Projection</div>
+
+            <div class="kpi-row">
+                <div class="kpi-item">
+                    <span>CURRENT ATTENDANCE</span>
+                    <strong id="current">—</strong>
+                </div>
+                <div class="kpi-item">
+                    <span>TARGET THRESHOLD</span>
+                    <strong id="targetResult" style="color:var(--yellow);">—</strong>
+                </div>
+                <div class="kpi-item">
+                    <span>CLASSES REQUIRED</span>
+                    <strong id="classes" style="color:var(--green);">—</strong>
+                </div>
+            </div>
+
+            <div class="highlight-box" id="explanationBox">
+                <p id="explanationText"></p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    const API = "/api";
+    const token = sessionStorage.getItem("attendai_token");
+    const role = (sessionStorage.getItem("attendai_role") || "").toUpperCase();
+
+    if (!token) {
+        window.location.replace("index.html");
+    }
+
+    const studentSelect = document.getElementById("student");
+    const subjectSelect = document.getElementById("subject");
+    const studentGroup = document.getElementById("studentGroup");
+    const message = document.getElementById("message");
+    const resultBox = document.getElementById("result");
+    const explanationBox = document.getElementById("explanationBox");
+    const explanationText = document.getElementById("explanationText");
+
+    async function apiGet(path) {
+        const response = await fetch(API + path, {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.message || `Request failed (${response.status})`);
+        }
+
+        return data;
+    }
+
+    async function initializePage() {
+        try {
+            if (role === "STUDENT") {
+                // STUDENT VIEW
+                studentGroup.style.display = "none";
+                studentSelect.required = false;
+
+                document.getElementById("pageTitle").textContent = "Your Attendance Recovery Calculator";
+                document.getElementById("pageSubtitle").textContent =
+                    "Select one of your enrolled subjects to see how many future classes you need to attend to achieve your target percentage.";
+
+                const dashboard = await apiGet("/students/me/dashboard");
+                const subjects = dashboard.subjects || [];
+
+                subjectSelect.innerHTML = '<option value="">Select your subject</option>';
+
+                if (subjects.length === 0) {
+                    message.textContent = "You are not enrolled in any subjects yet.";
+                    return;
+                }
+
+                subjects.forEach(s => {
+                    const opt = document.createElement("option");
+                    opt.value = s.subject_id;
+                    opt.textContent = `${s.subject_code} - ${s.subject_name} (${s.attendance_percentage}%)`;
+                    subjectSelect.appendChild(opt);
+                });
+
+            } else {
+                // TEACHER / ADMIN VIEW
+                studentGroup.style.display = "flex";
+                studentSelect.required = true;
+
+                const [studentData, subjectData] = await Promise.all([
+                    apiGet("/students"),
+                    apiGet("/subjects")
+                ]);
+
+                const students = studentData.students || [];
+                const subjects = subjectData.subjects || [];
+
+                studentSelect.innerHTML = '<option value="">Select student</option>';
+                students.forEach(st => {
+                    const opt = document.createElement("option");
+                    opt.value = st.id;
+                    opt.textContent = `${st.full_name} (${st.roll_no})`;
+                    studentSelect.appendChild(opt);
+                });
+
+                subjectSelect.innerHTML = '<option value="">Select subject</option>';
+                subjects.forEach(sb => {
+                    const opt = document.createElement("option");
+                    opt.value = sb.id;
+                    opt.textContent = `${sb.subject_code} - ${sb.subject_name}`;
+                    subjectSelect.appendChild(opt);
+                });
+            }
+        } catch (err) {
+            message.textContent = "Unable to load course options: " + err.message;
+            message.className = "message error";
+        }
+    }
+
+    document.getElementById("whatIfForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        resultBox.style.display = "none";
+        message.textContent = "Calculating recovery path...";
+        message.className = "message";
+
+        const subjectId = subjectSelect.value;
+        const target = Number(document.getElementById("target").value);
+
+        if (!subjectId) {
+            message.textContent = "Please select a subject.";
+            message.className = "message error";
+            return;
+        }
+
+        try {
+            let data;
+            if (role === "STUDENT") {
+                data = await apiGet(`/attendance/my-what-if/${encodeURIComponent(subjectId)}?target=${encodeURIComponent(target)}`);
+            } else {
+                const studentId = studentSelect.value;
+                if (!studentId) {
+                    message.textContent = "Please select a student.";
+                    message.className = "message error";
+                    return;
+                }
+                data = await apiGet(`/attendance/what-if/${encodeURIComponent(studentId)}/${encodeURIComponent(subjectId)}?target=${encodeURIComponent(target)}`);
+            }
+
+            document.getElementById("current").textContent =
+                `${data.current_percentage}% (${data.classes_attended} / ${data.classes_conducted} classes)`;
+
+            document.getElementById("targetResult").textContent = `${data.target_percentage}%`;
+
+            const classesRequired = data.required_classes ?? data.consecutive_classes_needed ?? 0;
+            const isPossible = data.possible !== false;
+
+            if (!isPossible) {
+                document.getElementById("classes").textContent = "Unreachable";
+                document.getElementById("classes").style.color = "var(--red)";
+                explanationBox.className = "highlight-box unreachable";
+                explanationText.textContent = data.message || "Attending future classes alone cannot reach this target.";
+            } else {
+                document.getElementById("classes").textContent =
+                    classesRequired === 0 ? "Target Met" : `+${classesRequired} classes`;
+                document.getElementById("classes").style.color = classesRequired === 0 ? "var(--green)" : "var(--yellow)";
+                explanationBox.className = "highlight-box";
+                explanationText.textContent = data.message || (classesRequired === 0
+                    ? "Target attendance requirement is already fulfilled."
+                    : `Attend the next ${classesRequired} consecutive classes without missing any to reach ${data.target_percentage}%.`);
+
+                if (data.projected_percentage != null) {
+                    explanationText.textContent += ` (Projected: ${data.projected_percentage}%)`;
+                }
+            }
+
+            resultBox.style.display = "block";
+            message.textContent = "";
+
+        } catch (err) {
+            message.textContent = err.message;
+            message.className = "message error";
+        }
+    });
+
+    initializePage();
+
+    document.getElementById("logoutBtn")?.addEventListener("click", () => {
+        sessionStorage.clear();
+        window.location.replace("index.html");
+    });
+</script>
+
+</body>
+</html>
