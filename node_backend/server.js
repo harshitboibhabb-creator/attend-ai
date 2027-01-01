@@ -13,12 +13,31 @@ const sessionRoutes = require("./routes/sessionRoutes");
 const predictionRoutes = require("./routes/predictionRoutes");
 const qrRoutes = require("./routes/qrRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const leaveRoutes = require("./routes/leaveRoutes");
+const {
+    securityHeaders,
+    buildCorsOptions,
+    createRateLimiter
+} = require("./middleware/securityMiddleware");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
-app.use(express.json());
+app.use(securityHeaders);
+app.use(cors(buildCorsOptions()));
+app.use(express.json({ limit: "2mb" }));
+
+const authLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    message: "Too many authentication requests. Please wait a few minutes and try again."
+});
+
+const qrVerifyLimiter = createRateLimiter({
+    windowMs: 60 * 1000,
+    max: 30,
+    message: "Too many QR verification attempts. Please slow down."
+});
 
 const {
     authenticateToken,
@@ -26,15 +45,17 @@ const {
 } = require("./middleware/authMiddleware");
 
 // Authentication routes
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/students", studentRoutes);
 app.use("/api/subjects", subjectRoutes);
 app.use("/api/enrollments", enrollmentRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/sessions", sessionRoutes);
 app.use("/api/predictions", predictionRoutes);
+app.use("/api/qr/verify", qrVerifyLimiter);
 app.use("/api/qr", qrRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/leaves", leaveRoutes);
 
 // Random Forest ML prediction — teachers only
 app.use(

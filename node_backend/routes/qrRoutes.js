@@ -16,6 +16,8 @@ const {
     QR_EXPIRY_SECONDS
 } = require("../qrService");
 
+const { logAuditEvent } = require("../auditService");
+
 // Ensure device/MAC binding column exists on students table
 try {
     const cols = db.prepare("PRAGMA table_info(students)").all();
@@ -136,6 +138,14 @@ router.post(
             const verification = verifyQRToken(token, session.id);
 
             if (!verification.valid) {
+                logAuditEvent({
+                    event_type: "QR_INVALID_OR_EXPIRED",
+                    severity: "WARNING",
+                    user_id: req.user.id,
+                    session_id: session.id,
+                    ip_address: req.ip,
+                    details: verification.message
+                });
                 return res.status(400).json({
                     message: verification.message
                 });
@@ -167,6 +177,15 @@ router.post(
                 `).get(deviceId, student.id);
 
                 if (usedByOther) {
+                    logAuditEvent({
+                        event_type: "QR_DEVICE_CONFLICT",
+                        severity: "ALERT",
+                        user_id: req.user.id,
+                        student_id: student.id,
+                        session_id: session.id,
+                        ip_address: req.ip,
+                        details: `Device already bound to student_id=${usedByOther.id}`
+                    });
                     return res.status(403).json({
                         message: "This device is already bound to another student account."
                     });
@@ -179,6 +198,15 @@ router.post(
                         WHERE id = ?
                     `).run(deviceId, student.id);
                 } else if (student.bound_device_id !== deviceId) {
+                    logAuditEvent({
+                        event_type: "QR_DEVICE_MISMATCH",
+                        severity: "ALERT",
+                        user_id: req.user.id,
+                        student_id: student.id,
+                        session_id: session.id,
+                        ip_address: req.ip,
+                        details: "Attempted scan from an unregistered device."
+                    });
                     return res.status(403).json({
                         message: "Device mismatch. Please scan attendance from your registered device."
                     });
@@ -194,6 +222,15 @@ router.post(
             `).get(student.id, session.subject_id);
 
             if (!enrollment) {
+                logAuditEvent({
+                    event_type: "QR_NOT_ENROLLED",
+                    severity: "WARNING",
+                    user_id: req.user.id,
+                    student_id: student.id,
+                    session_id: session.id,
+                    ip_address: req.ip,
+                    details: `Not enrolled in subject_id=${session.subject_id}`
+                });
                 return res.status(403).json({
                     message: "You are not enrolled in this subject."
                 });
@@ -207,6 +244,15 @@ router.post(
                 const studentLat = Number(req.body.latitude);
                 const studentLng = Number(req.body.longitude);
                 if (!Number.isFinite(studentLat) || !Number.isFinite(studentLng)) {
+                    logAuditEvent({
+                        event_type: "QR_GPS_MISSING",
+                        severity: "WARNING",
+                        user_id: req.user.id,
+                        student_id: student.id,
+                        session_id: session.id,
+                        ip_address: req.ip,
+                        details: "Missing GPS coordinates."
+                    });
                     return res.status(400).json({
                         message: "Location permission is required to verify you are inside the classroom."
                     });
@@ -219,6 +265,15 @@ router.post(
                     Math.cos(toRad(geoLat)) * Math.cos(toRad(studentLat)) * Math.sin(dLng / 2) ** 2;
                 const dist = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
                 if (dist > geoRadius) {
+                    logAuditEvent({
+                        event_type: "QR_GPS_OUT_OF_RANGE",
+                        severity: "ALERT",
+                        user_id: req.user.id,
+                        student_id: student.id,
+                        session_id: session.id,
+                        ip_address: req.ip,
+                        details: `Distance ${Math.round(dist)}m exceeds ${geoRadius}m`
+                    });
                     return res.status(403).json({
                         message: `You are outside the classroom range (${Math.round(dist)}m away, max ${geoRadius}m).`
                     });

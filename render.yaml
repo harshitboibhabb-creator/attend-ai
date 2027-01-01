@@ -11,6 +11,14 @@ services:
         value: 5000
       - key: JWT_SECRET
         generateValue: true
+      # Set ALLOWED_ORIGINS in Render dashboard to your frontend URL (comma-separated)
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # NOTE: Render free tier has an ephemeral filesystem; SQLite data resets on redeploy.
+      # For persistent production data, attach a Render Disk and point DATABASE_PATH there,
+      # or migrate to managed PostgreSQL.
+      - key: DATABASE_PATH
+        value: ./database/attendai.db
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

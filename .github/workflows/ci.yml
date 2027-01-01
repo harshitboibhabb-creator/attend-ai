@@ -1,0 +1,35 @@
+name: AttendAI CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install backend dependencies
+        working-directory: node_backend
+        run: npm ci
+
+      - name: Validate frontend files
+        run: npm run validate
+
+      - name: Syntax-check backend server and routes
+        run: |
+          node --check frontend-server.js
+          node --check node_backend/server.js
+          node --check node_backend/auditService.js
+          node --check node_backend/middleware/securityMiddleware.js
+          for f in node_backend/routes/*.js; do node --check "$f"; done

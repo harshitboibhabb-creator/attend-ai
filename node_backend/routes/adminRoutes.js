@@ -683,4 +683,126 @@ router.patch(
     }
 );
 
+// Anti-proxy audit logs (ADMIN only)
+router.get(
+    "/audit-logs",
+    authenticateToken,
+    authorizeRoles("ADMIN"),
+    (req, res) => {
+        try {
+            require("../auditService");
+            const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
+            const eventType = req.query.event_type ? String(req.query.event_type).trim().toUpperCase() : null;
+            const severity = req.query.severity ? String(req.query.severity).trim().toUpperCase() : null;
+
+            const params = [];
+            let where = "WHERE 1 = 1";
+            if (eventType) {
+                where += " AND al.event_type = ?";
+                params.push(eventType);
+            }
+            if (severity && ["INFO", "WARNING", "ALERT"].includes(severity)) {
+                where += " AND al.severity = ?";
+                params.push(severity);
+            }
+
+            const logs = db.prepare(`
+                SELECT
+                    al.*,
+                    u.username,
+                    u.full_name,
+                    st.roll_no
+                FROM audit_logs al
+                LEFT JOIN users u ON u.id = al.user_id
+                LEFT JOIN students st ON st.id = al.student_id
+                ${where}
+                ORDER BY al.created_at DESC, al.id DESC
+                LIMIT ?
+            `).all(...params, limit);
+
+            const summary = db.prepare(`
+                SELECT event_type, severity, COUNT(*) AS count
+                FROM audit_logs
+                GROUP BY event_type, severity
+                ORDER BY count DESC
+            `).all();
+
+            return res.json({ count: logs.length, summary, logs });
+        } catch (error) {
+            console.error("Audit log fetch error:", error.message);
+            return res.status(500).json({ message: "Failed to retrieve audit logs." });
+        }
+    }
+);
+
+// Automated low-attendance email alert dispatch (ADMIN or TEACHER)
+router.post(
+    "/send-risk-alerts",
+    authenticateToken,
+    authorizeRoles("ADMIN", "TEACHER"),
+    async (req, res) => {
+        try {
+            const { sendEmail } = require("../emailService");
+            const threshold = Math.min(Math.max(Number(req.body.threshold) || 75, 1), 100);
+
+            const params = [];
+            let teacherFilter = "";
+            if (req.user.role === "TEACHER") {
+                teacherFilter = "AND s.teacher_id = ?";
+                params.push(req.user.id);
+            }
+
+            const rows = db.prepare(`
+                SELECT
+                    st.id AS student_id,
+                    st.roll_no,
+                    u.full_name,
+                    u.email,
+                    s.subject_code,
+                    s.subject_name,
+                    COUNT(DISTINCT cs.id) AS conducted,
+                    COUNT(DISTINCT CASE WHEN ar.status = 'PRESENT' THEN cs.id END) AS attended
+                FROM enrollments e
+                JOIN students st ON st.id = e.student_id
+                JOIN users u ON u.id = st.user_id
+                JOIN subjects s ON s.id = e.subject_id
+                JOIN class_sessions cs ON cs.subject_id = e.subject_id AND cs.status = 'COMPLETED'
+                LEFT JOIN attendance_records ar ON ar.session_id = cs.id AND ar.student_id = st.id
+                WHERE 1 = 1 ${teacherFilter}
+                GROUP BY st.id, s.id
+                HAVING conducted > 0 AND (CAST(attended AS REAL) / conducted) * 100 < ?
+            `).all(...params, threshold);
+
+            const results = [];
+            for (const row of rows) {
+                const pct = ((row.attended / row.conducted) * 100).toFixed(1);
+                const delivery = await sendEmail({
+                    to: row.email,
+                    subject: `[AttendAI] Low Attendance Alert — ${row.subject_code} (${pct}%)`,
+                    text: `Hello ${row.full_name},\n\nYour attendance in ${row.subject_code} - ${row.subject_name} is currently ${pct}% (${row.attended}/${row.conducted} classes), which is below the ${threshold}% threshold.\n\nPlease attend upcoming sessions regularly or submit a leave request if applicable.\n\n— AttendAI`
+                });
+                results.push({
+                    student_id: row.student_id,
+                    roll_no: row.roll_no,
+                    email: row.email,
+                    subject_code: row.subject_code,
+                    attendance_percentage: Number(pct),
+                    ...delivery
+                });
+            }
+
+            return res.json({
+                message: `Processed ${results.length} low-attendance alert(s).`,
+                threshold,
+                alerts_count: results.length,
+                sent_count: results.filter(r => r.sent).length,
+                results
+            });
+        } catch (error) {
+            console.error("Send risk alerts error:", error.message);
+            return res.status(500).json({ message: "Failed to process low-attendance alerts." });
+        }
+    }
+);
+
 module.exports = router;

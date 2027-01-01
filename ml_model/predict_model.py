@@ -5,9 +5,7 @@ import sys
 import joblib
 import pandas as pd
 
-BASE_DIR = Path('file').resolve().parent
 MODEL_PATH = Path(__file__).resolve().parent / "attendance_risk_model.joblib"
-model = joblib.load(MODEL_PATH)
 
 def main():
     if len(sys.argv) != 3:

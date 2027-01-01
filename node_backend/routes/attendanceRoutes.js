@@ -599,4 +599,100 @@ router.get(
     }
 );
 
+// Export subject attendance report as CSV (TEACHER or ADMIN)
+router.get(
+    "/subject/:subjectId/export-csv",
+    authenticateToken,
+    authorizeRoles("TEACHER", "ADMIN"),
+    (req, res) => {
+        try {
+            const subjectId = Number(req.params.subjectId);
+            const month = req.query.month ? String(req.query.month).trim() : null;
+
+            if (!Number.isInteger(subjectId) || subjectId <= 0) {
+                return res.status(400).json({ message: "Invalid subject ID." });
+            }
+            if (month && !/^\d{4}-\d{2}$/.test(month)) {
+                return res.status(400).json({ message: "month must use YYYY-MM format." });
+            }
+
+            const subject = db.prepare(
+                "SELECT id, subject_code, subject_name, teacher_id FROM subjects WHERE id = ?"
+            ).get(subjectId);
+
+            if (!subject) {
+                return res.status(404).json({ message: "Subject not found." });
+            }
+            if (req.user.role === "TEACHER" && subject.teacher_id !== req.user.id) {
+                return res.status(403).json({ message: "You do not have permission to export this subject." });
+            }
+
+            const sessionParams = [subjectId];
+            let monthClause = "";
+            if (month) {
+                monthClause = "AND cs.session_date LIKE ?";
+                sessionParams.push(`${month}%`);
+            }
+
+            const rows = db.prepare(`
+                SELECT
+                    st.roll_no,
+                    u.full_name,
+                    st.department,
+                    st.semester,
+                    COUNT(DISTINCT cs.id) AS total_classes,
+                    COUNT(DISTINCT CASE WHEN ar.status = 'PRESENT' THEN cs.id END) AS present_classes,
+                    COUNT(DISTINCT CASE WHEN ar.status = 'ABSENT' THEN cs.id END) AS absent_classes
+                FROM enrollments e
+                JOIN students st ON st.id = e.student_id
+                JOIN users u ON u.id = st.user_id
+                LEFT JOIN class_sessions cs
+                    ON cs.subject_id = e.subject_id
+                   AND cs.status = 'COMPLETED'
+                   ${monthClause}
+                LEFT JOIN attendance_records ar
+                    ON ar.session_id = cs.id AND ar.student_id = st.id
+                WHERE e.subject_id = ?
+                GROUP BY st.id
+                ORDER BY st.roll_no
+            `).all(...sessionParams.slice(1), subjectId);
+
+            const csvEscape = val => {
+                const str = String(val ?? "");
+                if (/[",\r\n]/.test(str)) {
+                    return `"${str.replace(/"/g, '""')}"`;
+                }
+                return str;
+            };
+
+            const header = ["Roll No", "Student Name", "Department", "Semester", "Total Classes", "Present", "Absent", "Attendance %", "Risk Tier"];
+            const lines = [header.join(",")];
+
+            for (const r of rows) {
+                const pct = r.total_classes === 0 ? 0 : (r.present_classes / r.total_classes) * 100;
+                const risk = r.total_classes === 0 ? "NO DATA" : pct > 80 ? "SAFE" : pct >= 75 ? "MODERATE RISK" : "HIGH RISK";
+                lines.push([
+                    csvEscape(r.roll_no),
+                    csvEscape(r.full_name),
+                    csvEscape(r.department),
+                    csvEscape(r.semester),
+                    r.total_classes,
+                    r.present_classes,
+                    r.absent_classes,
+                    pct.toFixed(2),
+                    risk
+                ].join(","));
+            }
+
+            const filename = `attendance_${subject.subject_code}${month ? "_" + month : ""}.csv`;
+            res.setHeader("Content-Type", "text/csv; charset=utf-8");
+            res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+            return res.send(lines.join("\n"));
+        } catch (error) {
+            console.error("CSV export error:", error.message);
+            return res.status(500).json({ message: "Failed to export CSV." });
+        }
+    }
+);
+
 module.exports = router;

@@ -300,6 +300,78 @@ router.post(
     }
 );
 
-module.exports = router;
+// Bulk enroll students from CSV or newline-separated roll numbers (TEACHER only)
+router.post(
+    "/bulk-csv",
+    authenticateToken,
+    authorizeRoles("TEACHER"),
+    (req, res) => {
+        try {
+            const subjectId = Number(req.body.subject_id);
+            const csvText = typeof req.body.csv === "string" ? req.body.csv : "";
+
+            if (!Number.isInteger(subjectId) || subjectId <= 0) {
+                return res.status(400).json({ message: "Valid subject_id is required." });
+            }
+            if (!csvText.trim()) {
+                return res.status(400).json({ message: "CSV content with roll numbers is required." });
+            }
+
+            const subject = db.prepare(`
+                SELECT id, subject_code, subject_name
+                FROM subjects
+                WHERE id = ? AND teacher_id = ?
+            `).get(subjectId, req.user.id);
+
+            if (!subject) {
+                return res.status(404).json({ message: "Subject not found or you do not own this subject." });
+            }
+
+            const tokens = csvText
+                .split(/[\r\n,;]+/)
+                .map(s => s.trim().replace(/^["']|["']$/g, ""))
+                .filter(Boolean)
+                .filter(s => !/^roll[_\s-]*no$/i.test(s));
+
+            const uniqueRolls = [...new Set(tokens)];
+            const enrolled = [];
+            const skipped = [];
+            const notFound = [];
+
+            const findStudent = db.prepare("SELECT id, roll_no FROM students WHERE UPPER(roll_no) = UPPER(?)");
+            const insertEnrollment = db.prepare(
+                "INSERT OR IGNORE INTO enrollments (student_id, subject_id) VALUES (?, ?)"
+            );
+
+            const runBulk = db.transaction(() => {
+                for (const roll of uniqueRolls) {
+                    const student = findStudent.get(roll);
+                    if (!student) {
+                        notFound.push(roll);
+                        continue;
+                    }
+                    const info = insertEnrollment.run(student.id, subjectId);
+                    if (info.changes > 0) {
+                        enrolled.push(student.roll_no);
+                    } else {
+                        skipped.push(student.roll_no);
+                    }
+                }
+            });
+            runBulk();
+
+            return res.status(201).json({
+                message: `Bulk enrollment complete: ${enrolled.length} enrolled, ${skipped.length} already enrolled, ${notFound.length} not found.`,
+                subject,
+                enrolled,
+                skipped,
+                not_found: notFound
+            });
+        } catch (error) {
+            console.error("Bulk CSV enrollment error:", error.message);
+            return res.status(500).json({ message: "Failed to process bulk CSV enrollment." });
+        }
+    }
+);
 
 module.exports = router;
